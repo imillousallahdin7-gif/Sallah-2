@@ -142,8 +142,39 @@ export default function App() {
 
   useEffect(() => {
     if (routeAdmin) return;
-    syncLiveCatalog();
-  }, [routeAdmin, syncLiveCatalog]);
+    let cancelled = false;
+    let unsubscribe: (() => void) | undefined;
+
+    (async () => {
+      try {
+        const { subscribePublicCatalog } = await import('./services/catalogService');
+        if (cancelled) return;
+        unsubscribe = subscribePublicCatalog(
+          (live) => {
+            if (cancelled) return;
+            setCategories(live.categories);
+            setProducts(live.products);
+            setSettings(live.settings);
+            setCatalogLoading(false);
+          },
+          () => {
+            if (!cancelled) {
+              setCatalogLoading(false);
+            }
+          },
+        );
+      } catch {
+        if (!cancelled) {
+          setCatalogLoading(false);
+        }
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+      unsubscribe?.();
+    };
+  }, [routeAdmin]);
 
   const featuredProducts = useMemo(
     () => products.filter((p) => p.active && p.featured),

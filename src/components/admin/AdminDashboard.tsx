@@ -18,6 +18,7 @@ import { ensureAnonymousAdminAuth, signOutAdminAuth } from '../../firebaseAuth';
 import { getDictionary } from '../../i18n';
 import {
   deleteProduct,
+  extractReadableErrorMessage,
   fetchAdminCatalog,
   seedDefaultCategoriesAndSettings,
   toggleProductActive,
@@ -502,8 +503,21 @@ export default function AdminDashboard({
                             <button
                               type="button"
                               onClick={async () => {
-                                await toggleProductActive(prod.id, !prod.active);
-                                await handleRefreshAll();
+                                try {
+                                  await ensureAnonymousAdminAuth();
+                                  await toggleProductActive(prod.id, !prod.active);
+                                  await handleRefreshAll();
+                                } catch (err) {
+                                  onToast(
+                                    extractReadableErrorMessage(
+                                      err,
+                                      lang === 'ar'
+                                        ? 'تعذر تحديث حالة المنتج.'
+                                        : 'Erreur lors de la mise à jour.',
+                                    ),
+                                    'error',
+                                  );
+                                }
                               }}
                               aria-label={
                                 prod.active
@@ -608,13 +622,24 @@ export default function AdminDashboard({
               type="button"
               onClick={async () => {
                 if (!confirmDeleteProd) return;
-                await deleteProduct(
-                  confirmDeleteProd,
-                  getOtherImageRefs(confirmDeleteProd.id),
-                );
-                setConfirmDeleteProd(null);
-                onToast(lang === 'ar' ? 'تم حذف المنتج' : 'Produit supprimé');
-                await handleRefreshAll();
+                try {
+                  await ensureAnonymousAdminAuth();
+                  await deleteProduct(
+                    confirmDeleteProd,
+                    getOtherImageRefs(confirmDeleteProd.id),
+                  );
+                  setConfirmDeleteProd(null);
+                  onToast(lang === 'ar' ? 'تم حذف المنتج' : 'Produit supprimé');
+                  await handleRefreshAll();
+                } catch (err) {
+                  onToast(
+                    extractReadableErrorMessage(
+                      err,
+                      lang === 'ar' ? 'تعذر حذف المنتج.' : 'Erreur lors de la suppression.',
+                    ),
+                    'error',
+                  );
+                }
               }}
               className="min-h-[44px] rounded-[12px] bg-[#B42318] px-4 text-sm font-medium text-white"
             >

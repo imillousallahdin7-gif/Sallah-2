@@ -1,7 +1,8 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import { ArrowLeft, ArrowRight, Plus, Trash2, Upload, X } from 'lucide-react';
+import { ensureAnonymousAdminAuth } from '../../firebaseAuth';
 import { getDictionary } from '../../i18n';
-import { saveProduct } from '../../services/catalogService';
+import { extractReadableErrorMessage, saveProduct } from '../../services/catalogService';
 import { uploadProductImageWebP } from '../../services/imageService';
 import type { Category, Language, Product, ProductSize } from '../../types/catalog';
 import { stripMarkdown } from '../../utils/format';
@@ -112,7 +113,11 @@ export function ProductEditorModal({
   }, [open, product]);
 
   useEffect(() => {
-    if (open && !categoryId && categories.length > 0) {
+    if (
+      open &&
+      categories.length > 0 &&
+      (!categoryId || !categories.some((c) => c.id === categoryId))
+    ) {
       setCategoryId(categories[0].id);
     }
   }, [open, categoryId, categories]);
@@ -140,6 +145,7 @@ export function ProductEditorModal({
 
     setUploadingImages(true);
     try {
+      await ensureAnonymousAdminAuth();
       const uploaded: string[] = [];
       for (const file of Array.from(files)) {
         if (images.length + uploaded.length >= MAX_PRODUCT_IMAGES) break;
@@ -152,7 +158,10 @@ export function ProductEditorModal({
       }
     } catch (err) {
       onToast(
-        err instanceof Error ? err.message : 'Erreur lors de la compression de l’image.',
+        extractReadableErrorMessage(
+          err,
+          lang === 'ar' ? 'تعذر ضغط الصورة أو حفظها.' : 'Erreur lors de la compression de l’image.',
+        ),
         'error',
       );
     } finally {
@@ -161,6 +170,10 @@ export function ProductEditorModal({
     }
   };
 
+  const isValidImageUrl = (url: string): boolean =>
+    (url.startsWith('https://') || url.startsWith('/') || url.startsWith('firestore-img://')) &&
+    url.length <= 500;
+
   const handleAddImageUrl = () => {
     if (images.length >= MAX_PRODUCT_IMAGES) {
       onToast(`Maximum ${MAX_PRODUCT_IMAGES} images par produit.`, 'error');
@@ -168,17 +181,29 @@ export function ProductEditorModal({
     }
     const url = imageUrlInput.trim();
     if (!url) return;
-    if (
-      !url.startsWith('https://') &&
-      !url.startsWith('/') &&
-      !url.startsWith('firestore-img://')
-    ) {
-      onToast('URL d’image invalide (https:// ou chemin relatif requis).', 'error');
+    if (url.length > 500) {
+      onToast(
+        lang === 'ar'
+          ? 'رابط الصورة طويل جداً (الحد الأقصى 500 حرف).'
+          : 'L’URL de l’image est trop longue (max 500 caractères).',
+        'error',
+      );
       return;
     }
-    setImages((prev) => [...prev, url].slice(0, MAX_PRODUCT_IMAGES));
+    if (!isValidImageUrl(url)) {
+      onToast(
+        lang === 'ar'
+          ? 'رابط الصورة غير صالح (يجب أن يبدأ بـ https:// أو /).'
+          : 'URL d’image invalide (https:// ou chemin relatif requis).',
+        'error',
+      );
+      return;
+    }
+    if (!images.includes(url)) {
+      setImages((prev) => [...prev, url].slice(0, MAX_PRODUCT_IMAGES));
+      markDirty();
+    }
     setImageUrlInput('');
-    markDirty();
   };
 
   const moveImage = (idx: number, dir: -1 | 1) => {
@@ -193,7 +218,7 @@ export function ProductEditorModal({
     markDirty();
   };
 
-  const validate = (): string[] => {
+  const validate = (effectiveImages: string[]): string[] => {
     const errs: string[] = [];
     if (!nameFr.trim() && !nameAr.trim()) {
       errs.push(
@@ -205,10 +230,22 @@ export function ProductEditorModal({
     if (!categoryId.trim()) {
       errs.push(lang === 'ar' ? 'يرجى اختيار التصنيف.' : 'Veuillez sélectionner une catégorie.');
     }
-    if (images.length === 0) {
+    const pendingUrl = imageUrlInput.trim();
+    if (pendingUrl && !isValidImageUrl(pendingUrl)) {
+      errs.push(
+        pendingUrl.length > 500
+          ? lang === 'ar'
+            ? 'رابط الصورة طويل جداً (الحد الأقصى 500 حرف).'
+            : 'L’URL de l’image est trop longue (max 500 caractères).'
+          : lang === 'ar'
+            ? 'رابط الصورة غير صالح (يجب أن يبدأ بـ https:// أو /).'
+            : 'URL d’image invalide (https:// ou chemin relatif requis).',
+      );
+    }
+    if (effectiveImages.length === 0) {
       errs.push(lang === 'ar' ? 'صورة واحدة على الأقل مطلوبة.' : 'Au moins une image est requise.');
     }
-    if (images.length > MAX_PRODUCT_IMAGES) {
+    if (effectiveImages.length > MAX_PRODUCT_IMAGES) {
       errs.push(`Maximum ${MAX_PRODUCT_IMAGES} images autorisées par produit.`);
     }
     if (sizes.length === 0) {
@@ -223,20 +260,20 @@ export function ProductEditorModal({
             : `Le libellé est requis pour la contenance #${i + 1}.`,
         );
       }
-      if (!Number.isFinite(numPrice) || numPrice <= 0) {
+      if (!Number.isFinite(numPrice) || numPrice <= 0 || numPrice > 1000000) {
         errs.push(
           lang === 'ar'
-            ? `السعر يجب أن يكون أكبر من 0 للحجم #${i + 1}.`
-            : `Le prix doit être supérieur à 0 pour la contenance #${i + 1}.`,
+            ? `السعر يجب أن يكون بين 1 و 1,000,000 للحجم #${i + 1}.`
+            : `Le prix doit être compris entre 0 et 1 000 000 pour la contenance #${i + 1}.`,
         );
       }
       if (s.oldPrice.trim() !== '') {
         const numOld = Number(s.oldPrice);
-        if (!Number.isFinite(numOld) || numOld <= numPrice) {
+        if (!Number.isFinite(numOld) || numOld <= numPrice || numOld > 10000000) {
           errs.push(
             lang === 'ar'
-              ? `السعر السابق يجب أن يكون أكبر تماماً من السعر الحالي للحجم #${i + 1}.`
-              : `L’ancien prix doit être strictement supérieur au prix actuel pour la contenance #${i + 1}.`,
+              ? `السعر السابق يجب أن يكون أكبر تماماً من السعر الحالي (وأقل من 10,000,000) للحجم #${i + 1}.`
+              : `L’ancien prix doit être strictement supérieur au prix actuel (max 10 000 000) pour la contenance #${i + 1}.`,
           );
         }
       }
@@ -246,12 +283,23 @@ export function ProductEditorModal({
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    const errs = validate();
+    const pendingUrl = imageUrlInput.trim();
+    const effectiveImages =
+      pendingUrl &&
+      isValidImageUrl(pendingUrl) &&
+      !images.includes(pendingUrl) &&
+      images.length < MAX_PRODUCT_IMAGES
+        ? [...images, pendingUrl]
+        : images;
+
+    const errs = validate(effectiveImages);
     setValidationErrors(errs);
     if (errs.length > 0) return;
 
     setSaving(true);
     try {
+      await ensureAnonymousAdminAuth();
+
       const parsedSizes: ProductSize[] = sizes.slice(0, 8).map((s, idx) => {
         const price = Math.round(Number(s.price) * 100) / 100;
         const hasOld = s.oldPrice.trim() !== '';
@@ -266,9 +314,10 @@ export function ProductEditorModal({
       });
 
       const notes = notesInput
-        .split(',')
-        .map((n) => n.trim())
-        .filter(Boolean);
+        .split(/[,،]+/)
+        .map((n) => n.trim().slice(0, 60))
+        .filter(Boolean)
+        .slice(0, 15);
 
       const effectiveFr = nameFr.trim() || nameAr.trim();
       const effectiveAr = nameAr.trim() || nameFr.trim();
@@ -283,7 +332,7 @@ export function ProductEditorModal({
           brand: brand.trim(),
           categoryId,
           notes,
-          images: images.slice(0, MAX_PRODUCT_IMAGES),
+          images: effectiveImages.slice(0, MAX_PRODUCT_IMAGES),
           sizes: parsedSizes,
           featured,
           active,
@@ -295,13 +344,17 @@ export function ProductEditorModal({
         allOtherImageRefs,
       );
 
+      setImageUrlInput('');
       setIsDirty(false);
       onToast(lang === 'ar' ? 'تم حفظ المنتج بنجاح' : 'Produit enregistré avec succès');
       await onSaved();
       onClose();
     } catch (err) {
       onToast(
-        err instanceof Error ? err.message : 'Erreur lors de l’enregistrement.',
+        extractReadableErrorMessage(
+          err,
+          lang === 'ar' ? 'تعذر حفظ المنتج في قاعدة البيانات.' : 'Erreur lors de l’enregistrement.',
+        ),
         'error',
       );
     } finally {
@@ -503,7 +556,9 @@ export function ProductEditorModal({
                 <p className="text-sm font-semibold text-[#120D0A]">Contenances &amp; Prix *</p>
                 <button
                   type="button"
+                  disabled={sizes.length >= 8}
                   onClick={() => {
+                    if (sizes.length >= 8) return;
                     setSizes((prev) => [
                       ...prev,
                       {
@@ -516,7 +571,7 @@ export function ProductEditorModal({
                     ]);
                     markDirty();
                   }}
-                  className="inline-flex min-h-[36px] items-center gap-1 rounded-[10px] border border-[#120D0A] bg-white px-3 text-xs font-medium text-[#120D0A]"
+                  className="inline-flex min-h-[36px] items-center gap-1 rounded-[10px] border border-[#120D0A] bg-white px-3 text-xs font-medium text-[#120D0A] disabled:opacity-40"
                 >
                   <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Ajouter</span>

@@ -5,6 +5,7 @@ import {
   getDoc,
   getDocs,
   limit,
+  onSnapshot,
   orderBy,
   query,
   serverTimestamp,
@@ -160,6 +161,104 @@ export async function fetchPublicCatalog(): Promise<LiveCatalogResult> {
   }
 }
 
+export function subscribePublicCatalog(
+  onData: (result: LiveCatalogResult) => void,
+  onError?: (error: unknown) => void,
+): () => void {
+  const fallback = getStaticCatalogSnapshot();
+  let latestCategories: Category[] = fallback.categories;
+  let latestProducts: Product[] = fallback.products;
+  let latestSettings: StoreSettings = fallback.settings;
+  let hasCats = false;
+  let hasProds = false;
+  let hasSettings = false;
+
+  const emit = () => {
+    const result: LiveCatalogResult = {
+      categories: latestCategories,
+      products: latestProducts,
+      settings: latestSettings,
+      isFromFirestore: true,
+    };
+    if (hasCats && hasProds && hasSettings) {
+      writeCatalogCache({
+        categories: result.categories,
+        products: result.products,
+        settings: result.settings,
+      });
+    }
+    onData(result);
+  };
+
+  const unsubCats = onSnapshot(
+    query(collection(db, 'categories'), where('active', '==', true), limit(50)),
+    (snap) => {
+      const mapped = snap.docs
+        .map((d) => mapCategoryDoc(d.id, d.data() as Record<string, unknown>))
+        .sort((a, b) => a.order - b.order);
+      latestCategories = mapped.length > 0 ? mapped : fallback.categories;
+      hasCats = true;
+      emit();
+    },
+    (err) => {
+      console.warn('Live categories listener warning:', err);
+      onError?.(err);
+    },
+  );
+
+  const unsubProds = onSnapshot(
+    query(collection(db, 'products'), where('active', '==', true), limit(200)),
+    (snap) => {
+      latestProducts = snap.docs
+        .map((d) => mapProductDoc(d.id, d.data() as Record<string, unknown>))
+        .sort((a, b) => a.order - b.order);
+      hasProds = true;
+      emit();
+    },
+    (err) => {
+      console.warn('Live products listener warning:', err);
+      onError?.(err);
+    },
+  );
+
+  const unsubSettings = onSnapshot(
+    doc(db, 'settings', 'main'),
+    (snap) => {
+      latestSettings = snap.exists()
+        ? mapSettingsDoc(snap.data() as Record<string, unknown>)
+        : fallback.settings;
+      hasSettings = true;
+      emit();
+    },
+    (err) => {
+      console.warn('Live settings listener warning:', err);
+      onError?.(err);
+    },
+  );
+
+  return () => {
+    unsubCats();
+    unsubProds();
+    unsubSettings();
+  };
+}
+
+export function extractReadableErrorMessage(err: unknown, fallback: string): string {
+  if (!(err instanceof Error)) return fallback;
+  const raw = err.message;
+  if (raw.startsWith('{')) {
+    try {
+      const parsed = JSON.parse(raw) as { error?: string };
+      if (typeof parsed.error === 'string' && parsed.error.trim()) {
+        return parsed.error;
+      }
+    } catch {
+      // Fall back to raw message
+    }
+  }
+  return raw || fallback;
+}
+
 export async function fetchAdminCatalog(): Promise<{
   categories: Category[];
   products: Product[];
@@ -217,6 +316,19 @@ export function slugifyUniqueId(
   return `${base}-${counter}`;
 }
 
+async function ensureUniqueDocId(
+  collectionName: 'products' | 'categories',
+  candidateId: string,
+): Promise<string> {
+  let id = candidateId;
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const snap = await getDoc(doc(db, collectionName, id));
+    if (!snap.exists()) return id;
+    id = `${candidateId.slice(0, 48)}-${attempt + 2}`;
+  }
+  return `${candidateId.slice(0, 40)}-${Date.now().toString(36)}`;
+}
+
 export async function saveProduct(
   product: Omit<Product, 'id' | 'createdAt' | 'updatedAt'> & { id?: string; createdAt?: number },
   isNew: boolean,
@@ -224,10 +336,11 @@ export async function saveProduct(
   existingProductIds: Set<string> = new Set(),
   allOtherImageRefs: Set<string> = new Set(),
 ): Promise<string> {
-  const id =
+  const baseId =
     product.id && /^[a-zA-Z0-9_-]+$/.test(product.id)
       ? product.id
       : slugifyUniqueId(product.nameFr, existingProductIds, 'prod');
+  const id = isNew && !product.id ? await ensureUniqueDocId('products', baseId) : baseId;
   const path = `products/${id}`;
 
   const cleanSizes = product.sizes.slice(0, 8).map((s, index) => {
@@ -245,7 +358,14 @@ export async function saveProduct(
     };
   });
 
-  const cleanImages = product.images.map((img) => img.trim()).filter(Boolean).slice(0, 4);
+  const cleanImages = product.images
+    .map((img) => img.trim().slice(0, 500))
+    .filter(Boolean)
+    .slice(0, 4);
+
+  const clampedOrder = Number.isFinite(product.order)
+    ? Math.max(-1000, Math.min(10000, Math.round(product.order)))
+    : 0;
 
   const payload = {
     nameFr: product.nameFr.trim().slice(0, 140),
@@ -259,7 +379,7 @@ export async function saveProduct(
     sizes: cleanSizes,
     featured: Boolean(product.featured),
     active: Boolean(product.active),
-    order: Number.isFinite(product.order) ? Math.round(product.order) : 0,
+    order: clampedOrder,
     updatedAt: serverTimestamp(),
     ...(isNew ? { createdAt: serverTimestamp() } : {}),
   };
@@ -314,16 +434,20 @@ export async function saveCategory(
   previousCoverImage?: string,
   allOtherImageRefs: Set<string> = new Set(),
 ): Promise<string> {
-  const id =
+  const baseId =
     category.id && /^[a-zA-Z0-9_-]+$/.test(category.id)
       ? category.id
       : slugifyUniqueId(category.nameFr, existingCategoryIds, 'cat');
+  const id = isNew && !category.id ? await ensureUniqueDocId('categories', baseId) : baseId;
   const path = `categories/${id}`;
   const cleanCover = (category.coverImage ?? '').trim().slice(0, 500);
+  const clampedCatOrder = Number.isFinite(category.order)
+    ? Math.max(-1000, Math.min(10000, Math.round(category.order)))
+    : 0;
   const payload = {
     nameFr: category.nameFr.trim().slice(0, 80),
     nameAr: category.nameAr.trim().slice(0, 80),
-    order: Number.isFinite(category.order) ? Math.round(category.order) : 0,
+    order: clampedCatOrder,
     active: Boolean(category.active),
     coverImage: cleanCover,
   };
