@@ -14,15 +14,13 @@ import { ProductGrid } from './components/ProductGrid';
 import { SearchBar } from './components/SearchBar';
 import { ToastContainer, type ToastItem } from './components/Toast';
 import { WhatsAppFab } from './components/WhatsAppFab';
+import { AdminLoginScreen, closeAdminSession, hasAdminSession } from './components/admin/AdminLoginScreen';
 import {
   applyDocumentLanguage,
   detectInitialLanguage,
   getDictionary,
 } from './i18n';
-import {
-  fetchPublicCatalog,
-  getStaticCatalogSnapshot,
-} from './services/catalogService';
+import { getStaticCatalogSnapshot } from './services/staticCatalog';
 import type {
   CartItem,
   Category,
@@ -98,6 +96,7 @@ export default function App() {
   const [cart, setCart] = useState<CartItem[]>(() => readStoredCart());
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const [siteBackdropFailed, setSiteBackdropFailed] = useState<boolean>(false);
+  const [adminAuthed, setAdminAuthed] = useState<boolean>(() => hasAdminSession());
 
   const t = getDictionary(lang);
 
@@ -129,6 +128,7 @@ export default function App() {
 
   const syncLiveCatalog = useCallback(async () => {
     try {
+      const { fetchPublicCatalog } = await import('./services/catalogService');
       const live = await fetchPublicCatalog();
       setCategories(live.categories);
       setProducts(live.products);
@@ -141,8 +141,9 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    if (routeAdmin) return;
     syncLiveCatalog();
-  }, [syncLiveCatalog]);
+  }, [routeAdmin, syncLiveCatalog]);
 
   const featuredProducts = useMemo(
     () => products.filter((p) => p.active && p.featured),
@@ -305,21 +306,29 @@ export default function App() {
     return (
       <ErrorBoundary>
         <ToastContainer toasts={toasts} />
-        <Suspense
-          fallback={
-            <div className="flex min-h-screen items-center justify-center bg-[#F8F6F2] text-sm text-[#6B615A]">
-              Chargement de l’administration...
-            </div>
-          }
-        >
-          <AdminDashboard
-            lang={lang}
-            onLanguageChange={setLang}
-            onBackToStore={navigateToStore}
-            onCatalogUpdated={syncLiveCatalog}
-            onToast={showToast}
-          />
-        </Suspense>
+        {!adminAuthed ? (
+          <AdminLoginScreen onAuthenticated={() => setAdminAuthed(true)} />
+        ) : (
+          <Suspense
+            fallback={
+              <div className="flex min-h-screen items-center justify-center bg-[#F8F6F2] text-sm text-[#6B615A]">
+                Chargement de l’administration...
+              </div>
+            }
+          >
+            <AdminDashboard
+              lang={lang}
+              onLanguageChange={setLang}
+              onBackToStore={navigateToStore}
+              onCatalogUpdated={syncLiveCatalog}
+              onSignOut={() => {
+                closeAdminSession();
+                setAdminAuthed(false);
+              }}
+              onToast={showToast}
+            />
+          </Suspense>
+        )}
       </ErrorBoundary>
     );
   }

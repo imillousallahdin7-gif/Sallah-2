@@ -2,10 +2,9 @@ import { initializeApp } from 'firebase/app';
 import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
 import firebaseConfig from '../firebase-applet-config.json';
 
-export const ADMIN_EMAIL = 'abdllahibhir2019@gmail.com';
-
 export const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+export const firebaseProjectId = firebaseConfig.projectId;
 
 export enum OperationType {
   CREATE = 'create',

@@ -1,18 +1,20 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth';
 import {
   ArrowLeft,
   Database,
   Download,
   Edit2,
+  ExternalLink,
   Eye,
   EyeOff,
   LogOut,
   Plus,
+  RefreshCw,
   Search,
   Trash2,
 } from 'lucide-react';
-import { ADMIN_EMAIL, auth, googleProvider } from '../../firebaseAuth';
+import { firebaseProjectId } from '../../firebase';
+import { ensureAnonymousAdminAuth, signOutAdminAuth } from '../../firebaseAuth';
 import { getDictionary } from '../../i18n';
 import {
   deleteProduct,
@@ -36,6 +38,7 @@ interface AdminDashboardProps {
   onLanguageChange: (lang: Language) => void;
   onBackToStore: () => void;
   onCatalogUpdated: () => Promise<void>;
+  onSignOut: () => void;
   onToast: (message: string, type?: 'success' | 'error') => void;
 }
 
@@ -46,15 +49,15 @@ export default function AdminDashboard({
   onLanguageChange,
   onBackToStore,
   onCatalogUpdated,
+  onSignOut,
   onToast,
 }: AdminDashboardProps) {
   const t = getDictionary(lang);
-  const [authReady, setAuthReady] = useState(false);
-  const [user, setUser] = useState<User | null>(null);
-  const [authLoading, setAuthLoading] = useState(false);
-
   const [tab, setTab] = useState<AdminTab>('products');
-  const [loadingData, setLoadingData] = useState(false);
+  const [loadingData, setLoadingData] = useState(true);
+  const [firestoreError, setFirestoreError] = useState<string | null>(null);
+  const [anonymousAuthBlocked, setAnonymousAuthBlocked] = useState(false);
+  const [retryingAuth, setRetryingAuth] = useState(false);
   const [categories, setCategories] = useState<Category[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [settings, setSettings] = useState<StoreSettings>(DEFAULT_SETTINGS);
@@ -68,61 +71,69 @@ export default function AdminDashboard({
   const [settingsDirty, setSettingsDirty] = useState(false);
   const [pendingNavAction, setPendingNavAction] = useState<(() => void) | null>(null);
 
-  useEffect(() => {
-    const unsub = onAuthStateChanged(auth, (nextUser) => {
-      setUser(nextUser);
-      setAuthReady(true);
-    });
-    return unsub;
-  }, []);
-
-  const isAuthorized = Boolean(
-    user &&
-      user.email &&
-      user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase() &&
-      user.emailVerified,
-  );
-
   const loadAdminData = useCallback(async () => {
-    if (!isAuthorized) return;
     setLoadingData(true);
+    setFirestoreError(null);
     try {
       const data = await fetchAdminCatalog();
       setCategories(data.categories);
       setProducts(data.products);
       setSettings(data.settings);
     } catch (err) {
-      onToast(
-        err instanceof Error ? err.message : 'Erreur de chargement Firestore.',
-        'error',
-      );
+      const msg = err instanceof Error ? err.message : 'Erreur de chargement Firestore.';
+      setFirestoreError(msg);
+      onToast(msg, 'error');
     } finally {
       setLoadingData(false);
     }
-  }, [isAuthorized, onToast]);
+  }, [onToast]);
+
+  const initAdminSession = useCallback(async () => {
+    setRetryingAuth(true);
+    setLoadingData(true);
+    setAnonymousAuthBlocked(false);
+    setFirestoreError(null);
+    try {
+      await ensureAnonymousAdminAuth();
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      const isProviderDisabled =
+        msg.includes('admin-restricted-operation') ||
+        msg.includes('operation-not-allowed') ||
+        msg.includes('ADMIN_ONLY_OPERATION');
+      if (isProviderDisabled) {
+        setAnonymousAuthBlocked(true);
+        setLoadingData(false);
+        setRetryingAuth(false);
+        return;
+      }
+      setFirestoreError(msg);
+      setLoadingData(false);
+      setRetryingAuth(false);
+      return;
+    }
+    await loadAdminData();
+    setRetryingAuth(false);
+  }, [loadAdminData]);
 
   useEffect(() => {
-    if (authReady && isAuthorized) {
-      loadAdminData();
-    }
-  }, [authReady, isAuthorized, loadAdminData]);
+    void initAdminSession();
+  }, [initAdminSession]);
 
-  const handleSignIn = async () => {
-    setAuthLoading(true);
-    try {
-      await signInWithPopup(auth, googleProvider);
-    } catch (err) {
-      onToast(
-        err instanceof Error ? err.message : 'Échec de la connexion Google.',
-        'error',
-      );
-    } finally {
-      setAuthLoading(false);
-    }
+  const executeSignOut = () => {
+    void signOutAdminAuth();
+    onSignOut();
   };
 
-  const handleSignOut = async () => {
-    await signOut(auth);
+  const handleSignOut = () => {
+    if (tab === 'settings' && settingsDirty) {
+      setPendingNavAction(() => () => {
+        setSettingsDirty(false);
+        executeSignOut();
+      });
+    } else {
+      executeSignOut();
+    }
   };
 
   const handleSeedDefaults = async () => {
@@ -239,61 +250,89 @@ export default function AdminDashboard({
 
           <div className="flex items-center gap-2">
             <LanguageToggle lang={lang} onChange={onLanguageChange} tone="dark" />
-            {user && (
-              <button
-                type="button"
-                onClick={handleSignOut}
-                aria-label={t.admin.signOut}
-                className="inline-flex h-[44px] w-[44px] items-center justify-center rounded-[10px] text-[#F8F6F2]/80 hover:bg-[#1E1511] hover:text-[#F8F6F2]"
-              >
-                <LogOut className="h-4 w-4" aria-hidden="true" />
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={handleSignOut}
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[10px] border border-[#C9A44C]/30 px-3 text-xs font-medium text-[#F8F6F2]/90 hover:bg-[#1E1511] hover:border-[#C9A44C]/60 hover:text-[#F8F6F2] transition-colors"
+            >
+              <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{t.admin.signOut}</span>
+            </button>
           </div>
         </div>
       </header>
 
       <main className="mx-auto max-w-[1200px] px-4 py-8">
-        {!authReady ? (
-          <div className="mx-auto max-w-md rounded-[20px] border border-[rgba(18,13,10,0.10)] bg-white p-8 text-center">
-            <p className="text-sm text-[#6B615A]">
-              {lang === 'ar' ? 'جارٍ التحميل...' : 'Chargement...'}
-            </p>
-          </div>
-        ) : !user ? (
-          <div className="mx-auto max-w-md rounded-[20px] border border-[rgba(18,13,10,0.10)] bg-white p-8 text-center soft-shadow">
-            <h1 className="font-display text-2xl font-semibold text-[#120D0A]">
-              {t.admin.loginTitle}
-            </h1>
-            <p className="mt-2 text-sm text-[#6B615A]">{t.admin.loginSubtitle}</p>
-            <button
-              type="button"
-              disabled={authLoading}
-              onClick={handleSignIn}
-              className="mt-6 inline-flex min-h-[48px] w-full items-center justify-center rounded-[12px] bg-[#120D0A] px-5 py-3 text-sm font-medium text-[#F8F6F2] hover:bg-[#1E1511] disabled:opacity-50"
+        <div className="space-y-6">
+          {anonymousAuthBlocked && (
+            <div
+              role="alert"
+              className="rounded-[14px] border border-[#C9A44C]/50 bg-white px-4 py-4 text-xs sm:text-sm text-[#120D0A] space-y-3"
             >
-              {t.admin.signInGoogle}
-            </button>
-          </div>
-        ) : !isAuthorized ? (
-          <div className="mx-auto max-w-md rounded-[20px] border border-[#B42318]/30 bg-white p-8 text-center">
-            <h1 className="font-display text-2xl font-semibold text-[#B42318]">
-              {t.admin.accessDeniedTitle}
-            </h1>
-            <p className="mt-2 text-sm text-[#6B615A]">{t.admin.accessDeniedBody}</p>
-            <p className="mt-2 text-xs font-medium text-[#120D0A]" dir="ltr">
-              {user.email}
-            </p>
-            <button
-              type="button"
-              onClick={handleSignOut}
-              className="mt-6 inline-flex min-h-[44px] items-center justify-center rounded-[12px] border border-[#120D0A] px-5 py-2 text-sm font-medium"
+              <p className="font-semibold text-[#B42318]">
+                {lang === 'ar'
+                  ? 'بقي إجراء واحد في لوحة تحكم Firebase: تفعيل تسجيل الدخول المجهول (Anonymous).'
+                  : 'Une dernière étape est requise dans Firebase : activer la connexion anonyme (Anonymous).'}
+              </p>
+              <p className="text-[#6B615A] leading-relaxed">
+                {lang === 'ar'
+                  ? 'تم تحديث ونشر قواعد Firestore تلقائياً. افتح صفحة موفري المصادقة في Firebase، اختر «Anonymous»، فعّل الخيار ثم اضغط Save، وبعدها اضغط «إعادة المحاولة».'
+                  : 'Les règles Firestore sont déjà mises à jour et déployées. Ouvrez Authentication → Sign-in method dans la console Firebase, activez « Anonymous » puis enregistrez, et cliquez sur « Réessayer ».'}
+              </p>
+              <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                <a
+                  href={`https://console.firebase.google.com/project/${firebaseProjectId}/authentication/providers`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[40px] items-center gap-2 rounded-[10px] bg-[#120D0A] px-3.5 text-xs font-medium text-[#F8F6F2] hover:bg-[#1E1511]"
+                >
+                  <ExternalLink className="h-3.5 w-3.5 text-[#C9A44C]" aria-hidden="true" />
+                  <span>
+                    {lang === 'ar' ? 'فتح إعدادات Firebase Auth' : 'Ouvrir Firebase Authentication'}
+                  </span>
+                </a>
+                <button
+                  type="button"
+                  disabled={retryingAuth}
+                  onClick={() => void initAdminSession()}
+                  className="inline-flex min-h-[40px] items-center gap-2 rounded-[10px] bg-[#C9A44C] px-3.5 text-xs font-semibold text-[#120D0A] hover:bg-[#B8923A] disabled:opacity-50"
+                >
+                  <RefreshCw
+                    className={`h-3.5 w-3.5 ${retryingAuth ? 'animate-spin' : ''}`}
+                    aria-hidden="true"
+                  />
+                  <span>{lang === 'ar' ? 'إعادة المحاولة' : 'Réessayer'}</span>
+                </button>
+              </div>
+            </div>
+          )}
+
+          {firestoreError && !anonymousAuthBlocked && (
+            <div
+              role="alert"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-[#B42318]/30 bg-white px-4 py-3 text-xs sm:text-sm text-[#B42318]"
             >
-              {t.admin.signOut}
-            </button>
-          </div>
-        ) : (
-          <div className="space-y-6">
+              <span>
+                {firestoreError.includes('Missing or insufficient permissions')
+                  ? lang === 'ar'
+                    ? 'تعذر الوصول إلى Firestore بسبب صلاحيات الجلسة. تأكد من تفعيل المصادقة المجهولة (Anonymous) ثم أعد المحاولة.'
+                    : 'Accès Firestore refusé. Vérifiez que l’authentification anonyme (Anonymous) est activée puis réessayez.'
+                  : firestoreError}
+              </span>
+              <button
+                type="button"
+                disabled={retryingAuth}
+                onClick={() => void initAdminSession()}
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-[10px] border border-[#B42318]/30 px-3 text-xs font-medium text-[#B42318] hover:bg-[#B42318]/5"
+              >
+                <RefreshCw
+                  className={`h-3.5 w-3.5 ${retryingAuth ? 'animate-spin' : ''}`}
+                  aria-hidden="true"
+                />
+                <span>{lang === 'ar' ? 'إعادة المحاولة' : 'Réessayer'}</span>
+              </button>
+            </div>
+          )}
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-1 rounded-[12px] border border-[rgba(18,13,10,0.10)] bg-white p-1">
                 {(['products', 'categories', 'settings'] as AdminTab[]).map((tabKey) => (
@@ -531,8 +570,7 @@ export default function AdminDashboard({
                 onDirtyChange={setSettingsDirty}
               />
             )}
-          </div>
-        )}
+        </div>
       </main>
 
       <ProductEditorModal

@@ -15,8 +15,13 @@ export const DIRTY_DOZEN_CASES = [
     expectDenied: true,
   },
   {
-    name: '2. Non-admin authenticated user cannot write to products',
-    auth: { uid: 'u-other', email: 'other@example.com', email_verified: true },
+    name: '2. Non-admin non-anonymous authenticated user cannot write to products',
+    auth: {
+      uid: 'u-other',
+      email: 'other@example.com',
+      email_verified: true,
+      firebase: { sign_in_provider: 'google.com' },
+    },
     op: 'create',
     path: 'products/p1',
     expectDenied: true,

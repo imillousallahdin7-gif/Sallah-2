@@ -122,12 +122,7 @@ export const fr = {
   admin: {
     title: 'Espace Administration',
     backToStore: 'Retour à la boutique',
-    loginTitle: 'Connexion Administrateur',
-    loginSubtitle: 'Connectez-vous avec votre compte Google autorisé pour gérer le catalogue.',
-    signInGoogle: 'Continuer avec Google',
     signOut: 'Se déconnecter',
-    accessDeniedTitle: 'Accès refusé',
-    accessDeniedBody: 'Ce compte n’est pas autorisé à administrer la boutique.',
     tabs: {
       products: 'Produits',
       categories: 'Catégories',

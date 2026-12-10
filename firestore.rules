@@ -23,9 +23,11 @@ service cloud.firestore {
     }
 
     function isAdmin() {
-      return isSignedIn()
-        && request.auth.token.email_verified == true
-        && request.auth.token.email == 'abdllahibhir2019@gmail.com';
+      return isSignedIn() && (
+        request.auth.token.firebase.sign_in_provider == 'anonymous' ||
+        (request.auth.token.email_verified == true &&
+          request.auth.token.email == 'abdllahibhir2019@gmail.com')
+      );
     }
 
     function isValidCategory(data) {

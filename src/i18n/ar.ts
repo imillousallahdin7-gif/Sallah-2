@@ -122,12 +122,7 @@ export const ar = {
   admin: {
     title: 'لوحة الإدارة',
     backToStore: 'العودة إلى المتجر',
-    loginTitle: 'دخول المشرف',
-    loginSubtitle: 'سجّل الدخول بحساب غوغل المصرح به لإدارة الكتالوج.',
-    signInGoogle: 'المتابعة باستخدام Google',
     signOut: 'تسجيل الخروج',
-    accessDeniedTitle: 'تم رفض الوصول',
-    accessDeniedBody: 'هذا الحساب غير مصرح له بإدارة المتجر.',
     tabs: {
       products: 'المنتجات',
       categories: 'التصنيفات',
