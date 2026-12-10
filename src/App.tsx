@@ -61,7 +61,7 @@ function writeStoredCart(items: CartItem[]): void {
 function isAdminPath(): boolean {
   if (typeof window === 'undefined') return false;
   return (
-    window.location.pathname.startsWith('/admin') ||
+    /\/admin(\/|$)/i.test(window.location.pathname) ||
     window.location.hash.startsWith('#/admin')
   );
 }
@@ -213,13 +213,14 @@ export default function App() {
   }, [routeAdmin, featuredProducts.length]);
 
   const navigateToAdmin = () => {
-    window.history.pushState({}, '', '/admin');
+    window.history.pushState({}, '', '#/admin');
     setRouteAdmin(true);
     window.scrollTo({ top: 0 });
   };
 
   const navigateToStore = () => {
-    window.history.pushState({}, '', '/');
+    const cleanPath = window.location.pathname.replace(/\/admin\/?$/i, '/') || '/';
+    window.history.pushState({}, '', cleanPath);
     setRouteAdmin(false);
     window.scrollTo({ top: 0 });
   };
