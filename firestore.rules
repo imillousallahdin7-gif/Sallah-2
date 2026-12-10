@@ -1,0 +1,179 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'abdllahibhir2019@gmail.com';
+    }
+
+    function isValidCategory(data) {
+      return data.keys().hasAll(['nameFr', 'nameAr', 'order', 'active'])
+        && data.keys().hasOnly(['nameFr', 'nameAr', 'order', 'active', 'coverImage'])
+        && data.nameFr is string && data.nameFr.size() >= 1 && data.nameFr.size() <= 80
+        && data.nameAr is string && data.nameAr.size() <= 80
+        && data.order is number && data.order >= -1000 && data.order <= 10000
+        && data.active is bool
+        && (!('coverImage' in data) || (data.coverImage is string && data.coverImage.size() <= 500));
+    }
+
+    function isValidProductSize(s) {
+      return s is map
+        && s.keys().hasAll(['id', 'label', 'price', 'inStock'])
+        && s.keys().hasOnly(['id', 'label', 'price', 'oldPrice', 'inStock'])
+        && s.id is string && s.id.size() >= 1 && s.id.size() <= 64
+        && s.label is string && s.label.size() >= 1 && s.label.size() <= 40
+        && s.price is number && s.price > 0 && s.price <= 1000000
+        && s.inStock is bool
+        && (!('oldPrice' in s) || (s.oldPrice is number && s.oldPrice > s.price && s.oldPrice <= 10000000));
+    }
+
+    function areValidSizes(sizes) {
+      return sizes is list
+        && sizes.size() >= 1
+        && sizes.size() <= 8
+        && isValidProductSize(sizes[0])
+        && (sizes.size() < 2 || isValidProductSize(sizes[1]))
+        && (sizes.size() < 3 || isValidProductSize(sizes[2]))
+        && (sizes.size() < 4 || isValidProductSize(sizes[3]))
+        && (sizes.size() < 5 || isValidProductSize(sizes[4]))
+        && (sizes.size() < 6 || isValidProductSize(sizes[5]))
+        && (sizes.size() < 7 || isValidProductSize(sizes[6]))
+        && (sizes.size() < 8 || isValidProductSize(sizes[7]));
+    }
+
+    function isValidProduct(data) {
+      return data.keys().hasAll(['nameFr', 'categoryId', 'images', 'sizes', 'featured', 'active', 'order', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['nameFr', 'nameAr', 'descriptionFr', 'descriptionAr', 'brand', 'categoryId', 'notes', 'images', 'sizes', 'featured', 'active', 'order', 'createdAt', 'updatedAt'])
+        && data.nameFr is string && data.nameFr.size() >= 1 && data.nameFr.size() <= 140
+        && (!('nameAr' in data) || (data.nameAr is string && data.nameAr.size() <= 140))
+        && (!('descriptionFr' in data) || (data.descriptionFr is string && data.descriptionFr.size() <= 2000))
+        && (!('descriptionAr' in data) || (data.descriptionAr is string && data.descriptionAr.size() <= 2000))
+        && (!('brand' in data) || (data.brand is string && data.brand.size() <= 80))
+        && data.categoryId is string && isValidId(data.categoryId)
+        && (!('notes' in data) || (data.notes is list && data.notes.size() <= 15 && (data.notes.size() == 0 || (data.notes[0] is string && data.notes[0].size() <= 60))))
+        && data.images is list && data.images.size() >= 1 && data.images.size() <= 4
+        && data.images[0] is string && data.images[0].size() >= 1 && data.images[0].size() <= 500
+        && (data.images.size() < 2 || (data.images[1] is string && data.images[1].size() >= 1 && data.images[1].size() <= 500))
+        && (data.images.size() < 3 || (data.images[2] is string && data.images[2].size() >= 1 && data.images[2].size() <= 500))
+        && (data.images.size() < 4 || (data.images[3] is string && data.images[3].size() >= 1 && data.images[3].size() <= 500))
+        && areValidSizes(data.sizes)
+        && data.featured is bool
+        && data.active is bool
+        && data.order is number && data.order >= -1000 && data.order <= 10000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSettings(data) {
+      return data.keys().hasAll(['whatsappNumber', 'deliveryCities'])
+        && data.keys().hasOnly(['whatsappNumber', 'instagramUrl', 'heroImageUrl', 'heroEyebrowFr', 'heroEyebrowAr', 'heroTitleFr', 'heroTitleAr', 'heroSubtitleFr', 'heroSubtitleAr', 'deliveryCities', 'deliveryNoteFr', 'deliveryNoteAr', 'deliveryClaimFr', 'deliveryClaimAr', 'trustPoints', 'packsBanners'])
+        && data.whatsappNumber is string && data.whatsappNumber.size() >= 8 && data.whatsappNumber.size() <= 20
+        && (!('instagramUrl' in data) || (data.instagramUrl is string && data.instagramUrl.size() <= 240))
+        && (!('heroImageUrl' in data) || (data.heroImageUrl is string && data.heroImageUrl.size() <= 500))
+        && (!('heroEyebrowFr' in data) || (data.heroEyebrowFr is string && data.heroEyebrowFr.size() <= 80))
+        && (!('heroEyebrowAr' in data) || (data.heroEyebrowAr is string && data.heroEyebrowAr.size() <= 80))
+        && (!('heroTitleFr' in data) || (data.heroTitleFr is string && data.heroTitleFr.size() <= 160))
+        && (!('heroTitleAr' in data) || (data.heroTitleAr is string && data.heroTitleAr.size() <= 160))
+        && (!('heroSubtitleFr' in data) || (data.heroSubtitleFr is string && data.heroSubtitleFr.size() <= 280))
+        && (!('heroSubtitleAr' in data) || (data.heroSubtitleAr is string && data.heroSubtitleAr.size() <= 280))
+        && data.deliveryCities is list && data.deliveryCities.size() <= 60
+        && (data.deliveryCities.size() == 0 || (data.deliveryCities[0] is string && data.deliveryCities[0].size() <= 60))
+        && (!('deliveryNoteFr' in data) || (data.deliveryNoteFr is string && data.deliveryNoteFr.size() <= 280))
+        && (!('deliveryNoteAr' in data) || (data.deliveryNoteAr is string && data.deliveryNoteAr.size() <= 280))
+        && (!('deliveryClaimFr' in data) || (data.deliveryClaimFr is string && data.deliveryClaimFr.size() <= 120))
+        && (!('deliveryClaimAr' in data) || (data.deliveryClaimAr is string && data.deliveryClaimAr.size() <= 120))
+        && (!('trustPoints' in data) || (data.trustPoints is list && data.trustPoints.size() <= 3))
+        && (!('packsBanners' in data) || (data.packsBanners is list && data.packsBanners.size() <= 6));
+    }
+
+    function isValidProductImage(imageId, data) {
+      return data.keys().hasAll(['dataUrl', 'mimeType', 'sizeBytes', 'createdAt'])
+        && data.keys().hasOnly(['dataUrl', 'mimeType', 'sizeBytes', 'createdAt'])
+        && data.dataUrl is string
+        && data.dataUrl.size() >= 20
+        && data.dataUrl.matches('^data:image/webp;base64,.*')
+        && data.mimeType == 'image/webp'
+        && data.sizeBytes is number && data.sizeBytes > 0
+        && (
+          (imageId.matches('^hero_.*') && data.dataUrl.size() <= 270000 && data.sizeBytes <= 265000) ||
+          (!imageId.matches('^hero_.*') && data.dataUrl.size() <= 110000 && data.sizeBytes <= 105000)
+        )
+        && data.createdAt is timestamp;
+    }
+
+    match /categories/{categoryId} {
+      allow get: if isValidId(categoryId) && (existing().active == true || isAdmin());
+      allow list: if resource.data.active == true || isAdmin();
+      allow create: if isAdmin() && isValidId(categoryId) && isValidCategory(incoming());
+      allow update: if isAdmin()
+        && isValidId(categoryId)
+        && isValidCategory(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['nameFr', 'nameAr', 'order', 'active', 'coverImage']);
+      allow delete: if isAdmin() && isValidId(categoryId);
+    }
+
+    match /products/{productId} {
+      allow get: if isValidId(productId) && (existing().active == true || isAdmin());
+      allow list: if resource.data.active == true || isAdmin();
+      allow create: if isAdmin()
+        && isValidId(productId)
+        && isValidProduct(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (exists(/databases/$(database)/documents/categories/$(incoming().categoryId))
+          || existsAfter(/databases/$(database)/documents/categories/$(incoming().categoryId)));
+      allow update: if isAdmin()
+        && isValidId(productId)
+        && isValidProduct(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (exists(/databases/$(database)/documents/categories/$(incoming().categoryId))
+          || existsAfter(/databases/$(database)/documents/categories/$(incoming().categoryId)))
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'nameFr', 'nameAr', 'descriptionFr', 'descriptionAr', 'brand',
+          'categoryId', 'notes', 'images', 'sizes', 'featured', 'active', 'order', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(productId);
+    }
+
+    match /settings/{settingId} {
+      allow get: if settingId == 'main';
+      allow list: if false;
+      allow create, update: if isAdmin() && settingId == 'main' && isValidSettings(incoming());
+      allow delete: if false;
+    }
+
+    match /product_images/{imageId} {
+      allow get: if isValidId(imageId);
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && isValidId(imageId)
+        && isValidProductImage(imageId, incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(imageId);
+    }
+  }
+}

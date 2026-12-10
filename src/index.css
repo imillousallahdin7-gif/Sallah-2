@@ -1,0 +1,321 @@
+@import "tailwindcss";
+
+:root {
+  --color-oud-deep: #120D0A;
+  --color-oud-surface: #1E1511;
+  --color-ink: #120D0A;
+  --color-header: #120D0A;
+  --color-canvas: #F8F6F2;
+  --color-surface: #FFFFFF;
+  --color-gold-text: #8A6A1F;
+  --color-gold-line: #C9A44C;
+  --color-gold-hover: #B8923A;
+  --color-amber-glow: #C98A3B;
+  --color-muted: #6B615A;
+  --color-line: rgba(18, 13, 10, 0.10);
+  --color-fab: #25D366;
+  --color-error: #B42318;
+  --shadow-soft: 0 8px 24px rgba(18, 13, 10, 0.06);
+  --shadow-nav: 0 6px 20px rgba(18, 13, 10, 0.24);
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 120px;
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+  overflow-x: clip;
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+  overflow-x: clip;
+}
+
+html[dir="rtl"] body {
+  font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+  font-size: 17px;
+  line-height: 1.8;
+}
+
+.font-display {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+}
+
+html[dir="rtl"] .font-display {
+  font-family: 'Amiri', Georgia, serif;
+}
+
+.font-latin-display {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+}
+
+.font-arabic-display {
+  font-family: 'Amiri', Georgia, serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.soft-shadow {
+  box-shadow: var(--shadow-soft);
+}
+
+.nav-shadow {
+  box-shadow: var(--shadow-nav);
+}
+
+/* Hide scrollbars while preserving horizontal snap scrolling */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Accessible antique-gold focus ring */
+:focus-visible {
+  outline: 2px solid var(--color-gold-line);
+  outline-offset: 2px;
+}
+
+/* Animations */
+@keyframes sheetUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes badgePop {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.28);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes incenseDrift {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0) scaleX(1);
+  }
+  25% {
+    opacity: 0.16;
+  }
+  65% {
+    opacity: 0.10;
+    transform: translate3d(10px, -28px, 0) scaleX(1.12);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-6px, -72px, 0) scaleX(0.95);
+  }
+}
+
+@keyframes navShimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  55%, 100% {
+    transform: translateX(220%);
+  }
+}
+
+@keyframes goldGlowBreath {
+  0%, 100% {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 246, 214, 0.45),
+      0 0 14px rgba(201, 164, 76, 0.34),
+      0 4px 14px rgba(201, 138, 59, 0.22);
+  }
+  50% {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 246, 214, 0.6),
+      0 0 22px rgba(201, 164, 76, 0.52),
+      0 6px 18px rgba(201, 138, 59, 0.3);
+  }
+}
+
+@keyframes fabGlowBreath {
+  0%, 100% {
+    box-shadow:
+      0 0 14px rgba(15, 123, 95, 0.4),
+      0 0 8px rgba(201, 164, 76, 0.24),
+      0 6px 16px rgba(18, 13, 10, 0.24);
+  }
+  50% {
+    box-shadow:
+      0 0 22px rgba(15, 123, 95, 0.58),
+      0 0 12px rgba(201, 164, 76, 0.4),
+      0 8px 20px rgba(18, 13, 10, 0.28);
+  }
+}
+
+.animate-sheet-up {
+  animation: sheetUp 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-fade-in {
+  animation: fadeIn 200ms ease-out both;
+}
+
+.animate-badge-pop {
+  animation: badgePop 280ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.incense-wisp {
+  animation: incenseDrift 11s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.incense-wisp-delayed {
+  animation: incenseDrift 14s ease-in-out 4s infinite;
+  will-change: transform, opacity;
+}
+
+/* Living navbar bottom gold shimmer */
+.nav-shimmer-track {
+  position: relative;
+  overflow: hidden;
+}
+
+.nav-shimmer-beam {
+  animation: navShimmer 6.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  will-change: transform;
+}
+
+/* Luminous Arabian Gold Primary CTA Button */
+.btn-glow-gold {
+  position: relative;
+  overflow: hidden;
+  background-image: linear-gradient(135deg, #D4B05B 0%, #C9A44C 52%, #BC933A 100%);
+  animation: goldGlowBreath 4.2s ease-in-out infinite;
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 220ms ease, filter 180ms ease;
+}
+
+.btn-glow-gold::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    110deg,
+    transparent 0%,
+    rgba(255, 250, 232, 0.38) 50%,
+    transparent 100%
+  );
+  transform: translateX(-160%);
+  transition: transform 520ms cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.btn-glow-gold:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.04);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 248, 224, 0.65),
+    0 0 26px rgba(201, 164, 76, 0.62),
+    0 8px 22px rgba(201, 138, 59, 0.34);
+}
+
+.btn-glow-gold:hover:not(:disabled)::after {
+  transform: translateX(300%);
+}
+
+.btn-glow-gold:disabled {
+  animation: none;
+  box-shadow: none;
+}
+
+/* Luminous Deep Oud Action Button */
+.btn-glow-ink {
+  box-shadow:
+    inset 0 1px 0 rgba(201, 164, 76, 0.24),
+    0 0 12px rgba(201, 164, 76, 0.16),
+    0 4px 12px rgba(18, 13, 10, 0.14);
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 200ms ease, background-color 180ms ease, border-color 180ms ease;
+}
+
+.btn-glow-ink:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(201, 164, 76, 0.36),
+    0 0 20px rgba(201, 164, 76, 0.36),
+    0 6px 16px rgba(18, 13, 10, 0.2);
+}
+
+/* Luminous Outline Button */
+.btn-glow-outline {
+  box-shadow: 0 0 12px rgba(201, 164, 76, 0.14);
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 200ms ease, background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+
+.btn-glow-outline:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 0 20px rgba(201, 164, 76, 0.36);
+}
+
+/* Luminous WhatsApp Floating Button */
+.btn-glow-whatsapp {
+  animation: fabGlowBreath 4s ease-in-out infinite;
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 220ms ease, background-color 180ms ease;
+}
+
+.btn-glow-whatsapp:hover {
+  transform: scale(1.06) translateY(-1px);
+  box-shadow:
+    0 0 26px rgba(15, 123, 95, 0.65),
+    0 0 16px rgba(201, 164, 76, 0.48),
+    0 8px 22px rgba(18, 13, 10, 0.3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .incense-wisp,
+  .incense-wisp-delayed,
+  .nav-shimmer-beam,
+  .btn-glow-gold,
+  .btn-glow-whatsapp {
+    animation: none !important;
+  }
+  .incense-wisp,
+  .incense-wisp-delayed {
+    opacity: 0 !important;
+  }
+  .btn-glow-gold::after {
+    display: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "entities": {
+    "Category": {
+      "title": "Category",
+      "description": "Bilingual product category for organizing perfumes and cosmetics.",
+      "type": "object",
+      "properties": {
+        "nameFr": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "nameAr": { "type": "string", "maxLength": 80 },
+        "order": { "type": "number" },
+        "active": { "type": "boolean" },
+        "coverImage": { "type": "string", "maxLength": 500 }
+      },
+      "required": ["nameFr", "nameAr", "order", "active"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Bilingual fragrance or cosmetic item with size variants and up to 4 images.",
+      "type": "object",
+      "properties": {
+        "nameFr": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "nameAr": { "type": "string", "maxLength": 140 },
+        "descriptionFr": { "type": "string", "maxLength": 2000 },
+        "descriptionAr": { "type": "string", "maxLength": 2000 },
+        "brand": { "type": "string", "maxLength": 80 },
+        "categoryId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "notes": { "type": "array" },
+        "images": { "type": "array" },
+        "sizes": { "type": "array" },
+        "featured": { "type": "boolean" },
+        "active": { "type": "boolean" },
+        "order": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["nameFr", "categoryId", "images", "sizes", "featured", "active", "order", "createdAt", "updatedAt"]
+    },
+    "StoreSettings": {
+      "title": "StoreSettings",
+      "description": "Storefront configuration including WhatsApp number, social links, hero background image, hero copy, and Moroccan delivery cities.",
+      "type": "object",
+      "properties": {
+        "whatsappNumber": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "instagramUrl": { "type": "string", "maxLength": 240 },
+        "heroImageUrl": { "type": "string", "maxLength": 500 },
+        "heroEyebrowFr": { "type": "string", "maxLength": 80 },
+        "heroEyebrowAr": { "type": "string", "maxLength": 80 },
+        "heroTitleFr": { "type": "string", "maxLength": 160 },
+        "heroTitleAr": { "type": "string", "maxLength": 160 },
+        "heroSubtitleFr": { "type": "string", "maxLength": 280 },
+        "heroSubtitleAr": { "type": "string", "maxLength": 280 },
+        "deliveryCities": { "type": "array" },
+        "deliveryNoteFr": { "type": "string", "maxLength": 280 },
+        "deliveryNoteAr": { "type": "string", "maxLength": 280 },
+        "deliveryClaimFr": { "type": "string", "maxLength": 120 },
+        "deliveryClaimAr": { "type": "string", "maxLength": 120 },
+        "trustPoints": { "type": "array" },
+        "packsBanners": { "type": "array" }
+      },
+      "required": ["whatsappNumber", "deliveryCities"]
+    },
+    "ProductImage": {
+      "title": "ProductImage",
+      "description": "Compressed WebP image data URL (<= 100 KB for products, <= 250 KB for hero) stored separately for no-billing lazy loading.",
+      "type": "object",
+      "properties": {
+        "dataUrl": { "type": "string", "minLength": 20, "maxLength": 270000 },
+        "mimeType": { "type": "string", "enum": ["image/webp"] },
+        "sizeBytes": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["dataUrl", "mimeType", "sizeBytes", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Storefront product categories (public read when active, admin write)."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Perfume and cosmetic catalog products (public read when active, admin write)."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/StoreSettings" },
+      "description": "Store settings singleton at settings/main (public read, admin write)."
+    },
+    "/product_images/{imageId}": {
+      "schema": { "$ref": "#/entities/ProductImage" },
+      "description": "Lazy-loaded WebP product and hero images (public get by ID, admin create/delete)."
+    }
+  }
+}
