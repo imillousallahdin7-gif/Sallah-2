@@ -24,6 +24,8 @@ export function ModalFrame({
 }: ModalFrameProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     if (!open) return;
@@ -36,7 +38,7 @@ export function ModalFrame({
 
     const timer = window.setTimeout(() => {
       const el = containerRef.current;
-      if (!el) return;
+      if (!el || el.contains(document.activeElement)) return;
       const focusables = el.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR);
       if (focusables.length > 0) {
         focusables[0].focus();
@@ -48,7 +50,7 @@ export function ModalFrame({
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
-        onClose();
+        onCloseRef.current();
         return;
       }
       if (e.key === 'Tab') {
@@ -83,7 +85,7 @@ export function ModalFrame({
         previousFocusRef.current.focus({ preventScroll: true });
       }
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
 

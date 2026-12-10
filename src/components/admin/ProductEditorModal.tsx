@@ -108,7 +108,14 @@ export function ProductEditorModal({
       setActive(true);
       setOrder('0');
     }
-  }, [open, product, categories]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, product]);
+
+  useEffect(() => {
+    if (open && !categoryId && categories.length > 0) {
+      setCategoryId(categories[0].id);
+    }
+  }, [open, categoryId, categories]);
 
   const markDirty = () => {
     if (!isDirty) setIsDirty(true);
