@@ -1,5 +1,4 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
-import siteAtelierBackdrop from './assets/images/site_atelier_backdrop_1796815823555.jpg';
 import { OrnamentalDivider } from './components/ArabesqueMotifs';
 import { CartDrawer } from './components/CartDrawer';
 import { CategoryTabs } from './components/CategoryTabs';
@@ -95,7 +94,6 @@ export default function App() {
 
   const [cart, setCart] = useState<CartItem[]>(() => readStoredCart());
   const [toasts, setToasts] = useState<ToastItem[]>([]);
-  const [siteBackdropFailed, setSiteBackdropFailed] = useState<boolean>(false);
   const [adminAuthed, setAdminAuthed] = useState<boolean>(() => hasAdminSession());
 
   const t = getDictionary(lang);
@@ -367,25 +365,10 @@ export default function App() {
 
   return (
     <ErrorBoundary>
-      <div id="top" className="relative min-h-screen bg-[#F8F6F2] text-[#120D0A]">
-        {!siteBackdropFailed && (
-          <div
-            aria-hidden="true"
-            className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
-          >
-            <img
-              src={siteAtelierBackdrop}
-              alt=""
-              loading="eager"
-              decoding="async"
-              referrerPolicy="no-referrer"
-              onError={() => setSiteBackdropFailed(true)}
-              className="h-full w-full object-cover object-center opacity-[0.34]"
-            />
-            <div className="absolute inset-0 bg-gradient-to-b from-[#F8F6F2]/40 via-[#F8F6F2]/50 to-[#F8F6F2]/65" />
-          </div>
-        )}
-
+      <div
+        id="top"
+        className="relative min-h-screen bg-[#F8F6F2] bg-[radial-gradient(ellipse_at_top,rgba(201,164,76,0.06)_0%,transparent_55%)] text-[#120D0A]"
+      >
         <ToastContainer toasts={toasts} headerState={headerState} />
 
         <Header
@@ -414,31 +397,33 @@ export default function App() {
           {/* Optional Featured Row */}
           {featuredProducts.length > 0 && (
             <>
-              <OrnamentalDivider className="my-8 sm:my-10" />
+              <OrnamentalDivider className="my-10 sm:my-12" />
               <section
                 id="featured"
                 aria-labelledby="featured-title"
                 className="mx-auto max-w-[1200px] px-4"
               >
-                <div className="mb-5">
-                  {lang === 'fr' ? (
-                    <p className="text-xs font-medium uppercase tracking-[0.18em] text-[#8A6A1F]">
-                      {t.featured.eyebrow}
-                    </p>
-                  ) : (
-                    <p className="text-sm font-semibold text-[#8A6A1F]">
-                      {t.featured.eyebrow}
-                    </p>
-                  )}
-                  <h2
-                    id="featured-title"
-                    className="font-display mt-1 text-2xl sm:text-3xl font-semibold text-[#120D0A]"
-                  >
-                    {t.featured.title}
-                  </h2>
+                <div className="mb-6 flex items-end justify-between gap-4">
+                  <div>
+                    {lang === 'fr' ? (
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#8A6A1F]">
+                        {t.featured.eyebrow}
+                      </p>
+                    ) : (
+                      <p className="text-sm font-semibold text-[#8A6A1F]">
+                        {t.featured.eyebrow}
+                      </p>
+                    )}
+                    <h2
+                      id="featured-title"
+                      className="font-display mt-1 text-2xl sm:text-3xl font-semibold text-[#120D0A]"
+                    >
+                      {t.featured.title}
+                    </h2>
+                  </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
+                <div className="grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
                   {featuredProducts.slice(0, 8).map((product) => (
                     <ProductCard
                       key={`feat-${product.id}`}
@@ -453,7 +438,7 @@ export default function App() {
             </>
           )}
 
-          <OrnamentalDivider className="my-8 sm:my-12" />
+          <OrnamentalDivider className="my-10 sm:my-14" />
 
           {/* Collection Header & Search */}
           <section id="collection" aria-labelledby="collection-title">
@@ -461,7 +446,7 @@ export default function App() {
               <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
                 <div>
                   {lang === 'fr' ? (
-                    <p className="text-xs font-medium uppercase tracking-[0.18em] text-[#8A6A1F]">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#8A6A1F]">
                       {t.collection.eyebrow}
                     </p>
                   ) : (
@@ -469,13 +454,24 @@ export default function App() {
                       {t.collection.eyebrow}
                     </p>
                   )}
-                  <h2
-                    id="collection-title"
-                    className="font-display mt-1 text-3xl sm:text-4xl font-semibold text-[#120D0A]"
-                  >
-                    {t.collection.title}
-                  </h2>
-                  <p className="mt-1 text-sm text-[#6B615A]">{t.tagline}</p>
+                  <div className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                    <h2
+                      id="collection-title"
+                      className="font-display text-3xl sm:text-4xl font-semibold text-[#120D0A]"
+                    >
+                      {t.collection.title}
+                    </h2>
+                    {!catalogLoading && filteredProducts.length > 0 && (
+                      <span className="tabular-nums text-xs sm:text-sm font-medium text-[#8A6A1F]">
+                        {lang === 'ar'
+                          ? `${filteredProducts.length} عطور`
+                          : filteredProducts.length === 1
+                            ? '1 création'
+                            : `${filteredProducts.length} créations`}
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-1.5 text-sm text-[#6B615A]">{t.tagline}</p>
                 </div>
 
                 {activeProductsCount > 0 && (
@@ -501,7 +497,7 @@ export default function App() {
               />
             )}
 
-            <div className="mx-auto max-w-[1200px] px-4 pt-6 sm:pt-8">
+            <div className="mx-auto max-w-[1200px] px-4 pt-8 sm:pt-10">
               <ProductGrid
                 lang={lang}
                 products={filteredProducts}

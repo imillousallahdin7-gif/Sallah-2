@@ -5,7 +5,7 @@ import { getDictionary } from '../i18n';
 import { isFirestoreImageRef, resolveImageUrl } from '../services/imageService';
 import type { Language, StoreSettings } from '../types/catalog';
 import { buildWhatsAppOrderUrl, getLocalizedText } from '../utils/format';
-import { ArabesquePattern, PointedArchMotif } from './ArabesqueMotifs';
+import { ArabesquePattern } from './ArabesqueMotifs';
 
 interface HeroProps {
   lang: Language;
@@ -52,7 +52,6 @@ export function Hero({ lang, settings }: HeroProps) {
       ? null
       : defaultHeroImage;
 
-  // Preload non-data-URL hero images for LCP
   useEffect(() => {
     if (!effectiveHeroUrl || effectiveHeroUrl.startsWith('data:')) return;
     const link = document.createElement('link');
@@ -95,148 +94,108 @@ export function Hero({ lang, settings }: HeroProps) {
   };
 
   return (
-    <section aria-labelledby="hero-heading" className="mx-auto max-w-[1200px] px-4 pt-4 sm:pt-7">
-      <div
-        className="relative min-h-[380px] sm:min-h-[440px] overflow-hidden rounded-[28px] p-2 sm:p-3 text-[#F8F6F2] soft-shadow"
-        style={{
-          background:
-            'linear-gradient(155deg, #1E1511 0%, #120D0A 56%, #1A110C 100%)',
-        }}
-      >
-        {/* Hero Background Image (Admin custom override or Maison default) under warm high-contrast scrim */}
-        {effectiveHeroUrl && (
-          <>
-            <img
-              src={effectiveHeroUrl}
-              alt=""
-              width={1600}
-              height={900}
-              loading="eager"
-              fetchPriority="high"
-              decoding="async"
-              referrerPolicy="no-referrer"
-              onError={handleHeroImageError}
-              className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0"
-              style={{
-                background:
-                  'radial-gradient(ellipse at center, rgba(18,13,10,0.82) 0%, rgba(18,13,10,0.68) 56%, rgba(18,13,10,0.86) 100%)',
-              }}
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#120D0A]/65 via-transparent to-[#120D0A]/75"
-            />
-          </>
-        )}
+    <section aria-labelledby="hero-heading" className="mx-auto max-w-[1200px] px-4 pt-5 sm:pt-8">
+      {/* Split Editorial Luxury Showcase */}
+      <div className="relative overflow-hidden rounded-[24px] border border-[#C9A44C]/30 bg-[#120D0A] text-[#F8F6F2] shadow-[0_20px_50px_rgba(18,13,10,0.16)]">
+        <div className="grid grid-cols-1 items-stretch lg:grid-cols-12">
+          {/* Visual Perfume Photography Panel (unobscured crystal bottle, oud, saffron) */}
+          <div className="relative order-1 aspect-[16/10] w-full overflow-hidden bg-[#18100C] lg:order-2 lg:col-span-6 lg:aspect-auto lg:min-h-[470px]">
+            {effectiveHeroUrl ? (
+              <>
+                <img
+                  src={effectiveHeroUrl}
+                  alt={title || t.storeName}
+                  width={1600}
+                  height={900}
+                  loading="eager"
+                  fetchPriority="high"
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  onError={handleHeroImageError}
+                  className="h-full w-full object-cover object-center"
+                />
+                {/* Soft edge blend on desktop seam & mobile bottom seam without covering the focal bottle */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#120D0A] via-transparent to-transparent opacity-70 lg:hidden"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 start-0 hidden w-24 bg-gradient-to-r from-[#120D0A] via-[#120D0A]/55 to-transparent rtl:bg-gradient-to-l lg:block"
+                />
+              </>
+            ) : (
+              <div className="relative flex h-full w-full items-center justify-center bg-[#18100C]">
+                <ArabesquePattern opacity={0.1} />
+              </div>
+            )}
+          </div>
 
-        {/* Layer B: Geometric 8-point star arabesque pattern */}
-        <ArabesquePattern opacity={effectiveHeroUrl ? 0.035 : 0.06} />
+          {/* Editorial Copy & Primary Action Panel */}
+          <div className="relative order-2 flex flex-col justify-center px-6 py-8 sm:px-10 sm:py-11 lg:order-1 lg:col-span-6 lg:px-12 lg:py-14">
+            <ArabesquePattern opacity={0.045} />
 
-        {/* Layer C: Architectural pointed arch + soft warm amber glow behind headline */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 flex items-center justify-center"
-        >
-          <div
-            className="h-[280px] w-[360px] sm:h-[340px] sm:w-[480px] rounded-full opacity-20 blur-3xl"
-            style={{
-              background:
-                'radial-gradient(circle, rgba(201,138,59,0.55) 0%, rgba(18,13,10,0) 70%)',
-            }}
-          />
-        </div>
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-3 flex justify-center opacity-25"
-        >
-          <PointedArchMotif className="h-[190px] w-[320px] sm:h-[230px] sm:w-[390px]" />
-        </div>
+            <div className="relative space-y-5">
+              <p
+                className={
+                  lang === 'fr'
+                    ? 'text-[11px] font-semibold uppercase tracking-[0.22em] text-[#C9A44C]'
+                    : 'text-sm font-semibold text-[#C9A44C]'
+                }
+              >
+                {eyebrow || t.hero.eyebrow}
+              </p>
 
-        {/* Layer E: Pure CSS slow drifting incense smoke (disabled under prefers-reduced-motion) */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 overflow-hidden"
-        >
-          <div
-            className="incense-wisp absolute bottom-8 start-1/4 h-44 w-24 rounded-full blur-2xl"
-            style={{
-              background:
-                'linear-gradient(to top, rgba(201,138,59,0.22), rgba(248,246,242,0.06), transparent)',
-            }}
-          />
-          <div
-            className="incense-wisp-delayed absolute bottom-10 end-1/4 h-48 w-28 rounded-full blur-2xl"
-            style={{
-              background:
-                'linear-gradient(to top, rgba(201,164,76,0.18), rgba(248,246,242,0.05), transparent)',
-            }}
-          />
-        </div>
+              <h1
+                id="hero-heading"
+                style={{ textWrap: 'balance' }}
+                className="font-display text-[2rem] font-semibold leading-[1.14] tracking-tight text-[#F8F6F2] sm:text-[2.65rem] lg:text-[2.9rem]"
+              >
+                {title || t.tagline}
+              </h1>
 
-        {/* Layer D: Fine antique gold inner border */}
-        <div className="relative flex min-h-[364px] sm:min-h-[416px] flex-col items-center justify-center rounded-[22px] border border-[#C9A44C]/40 px-5 py-10 text-center sm:px-10 sm:py-14">
-          <p
-            className={
-              lang === 'fr'
-                ? 'text-xs font-medium uppercase tracking-[0.18em] text-[#C9A44C]'
-                : 'text-sm font-semibold text-[#C9A44C]'
-            }
-          >
-            {eyebrow || t.hero.eyebrow}
-          </p>
+              {subtitle && (
+                <p className="max-w-lg text-sm leading-relaxed text-[#F8F6F2]/80 sm:text-[15.5px]">
+                  {subtitle}
+                </p>
+              )}
 
-          <h1
-            id="hero-heading"
-            style={{ textWrap: 'balance' }}
-            className="font-display mt-3 max-w-2xl text-[2rem] font-semibold leading-[1.16] tracking-tight text-[#F8F6F2] sm:text-5xl"
-          >
-            {title || t.tagline}
-          </h1>
+              <p className="border-t border-[#C9A44C]/20 pt-3 text-xs sm:text-[13px] text-[#E3C476]/90">
+                {t.scentNotesLine}
+              </p>
 
-          {subtitle && (
-            <p className="mt-4 max-w-xl text-sm leading-relaxed text-[#F8F6F2]/80 sm:text-base">
-              {subtitle}
-            </p>
-          )}
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <button
+                  type="button"
+                  onClick={scrollToCollection}
+                  className="btn-glow-gold inline-flex min-h-[46px] items-center gap-2 rounded-[12px] px-6 py-2.5 text-sm font-semibold text-[#120D0A] whitespace-nowrap active:scale-[0.98]"
+                >
+                  <span>{t.hero.viewCollection}</span>
+                  <ArrowDown className="h-4 w-4" aria-hidden="true" />
+                </button>
 
-          <p className="mt-3 text-xs sm:text-sm text-[#C9A44C]/90">
-            {t.scentNotesLine}
-          </p>
-
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-            <button
-              type="button"
-              onClick={scrollToCollection}
-              className="btn-glow-gold inline-flex min-h-[44px] items-center gap-2 rounded-[12px] bg-[#C9A44C] px-6 py-3 text-sm font-semibold text-[#120D0A] active:scale-[0.98]"
-            >
-              <span>{t.hero.viewCollection}</span>
-              <ArrowDown className="h-4 w-4" aria-hidden="true" />
-            </button>
-
-            <a
-              href={whatsappDirectUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-glow-outline inline-flex min-h-[44px] items-center gap-2 rounded-[12px] border border-[#C9A44C]/65 bg-[#120D0A]/35 backdrop-blur-xs px-5 py-3 text-sm font-medium text-[#F8F6F2] hover:border-[#C9A44C] hover:bg-[#C9A44C]/14 active:scale-[0.98]"
-            >
-              <MessageCircle className="h-4 w-4 text-[#C9A44C]" aria-hidden="true" />
-              <span>{t.hero.whatsappCta}</span>
-            </a>
+                <a
+                  href={whatsappDirectUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[46px] items-center gap-2 rounded-[12px] border border-[#C9A44C]/45 bg-white/[0.04] px-5 py-2.5 text-sm font-medium text-[#F8F6F2] whitespace-nowrap transition-colors hover:border-[#C9A44C] hover:bg-[#C9A44C]/12 active:scale-[0.98]"
+                >
+                  <MessageCircle className="h-4 w-4 text-[#C9A44C]" aria-hidden="true" />
+                  <span>{t.hero.whatsappCta}</span>
+                </a>
+              </div>
+            </div>
           </div>
         </div>
       </div>
 
       {/* Optional packs banners (rendered only when configured by admin) */}
       {activeBanners.length > 0 && (
-        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        <div className="mt-5 grid gap-4 sm:grid-cols-2">
           {activeBanners.map((banner) => (
             <div
               key={banner.id}
-              className="rounded-[20px] border border-[#C9A44C]/35 bg-white px-5 py-4"
+              className="rounded-[18px] border border-[#C9A44C]/30 bg-white px-6 py-4"
             >
               <p className="font-display text-lg font-semibold text-[#120D0A]">
                 {getLocalizedText(banner.titleFr, banner.titleAr, lang)}
@@ -253,7 +212,7 @@ export function Hero({ lang, settings }: HeroProps) {
 
       {/* Optional trust strip (confirmed points only) */}
       {trustPoints.length > 0 && (
-        <div className="mt-5 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 border-y border-[rgba(18,13,10,0.10)] py-3 text-center text-sm text-[#6B615A]">
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 border-y border-[rgba(18,13,10,0.08)] py-3 text-center text-sm text-[#6B615A]">
           {trustPoints.map((tp, idx) => (
             <span key={tp.id} className="inline-flex items-center gap-4">
               <span>{getLocalizedText(tp.textFr, tp.textAr, lang)}</span>
@@ -267,14 +226,11 @@ export function Hero({ lang, settings }: HeroProps) {
         </div>
       )}
 
-      {/* Light 3-step How to order strip */}
-      <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
+      {/* Unified architectural 3-step How to order ribbon */}
+      <div className="mt-6 overflow-hidden rounded-[18px] border border-[rgba(18,13,10,0.08)] bg-white divide-y sm:divide-y-0 sm:divide-x sm:divide-x-reverse divide-[rgba(18,13,10,0.08)] grid grid-cols-1 sm:grid-cols-3">
         {t.steps.items.map((step) => (
-          <div
-            key={step.num}
-            className="flex items-start gap-3 rounded-[16px] border border-[rgba(18,13,10,0.08)] bg-white/80 px-4 py-3.5"
-          >
-            <span className="tabular-nums font-display text-xl font-semibold leading-none text-[#8A6A1F]">
+          <div key={step.num} className="flex items-start gap-3.5 px-5 py-4">
+            <span className="tabular-nums font-display text-xl font-semibold leading-none text-[#8A6A1F] pt-0.5">
               {step.num}
             </span>
             <div className="min-w-0">

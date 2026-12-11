@@ -209,26 +209,16 @@ export function Header({
             setHeaderFocused(false);
           }
         }}
-        className={`fixed top-0 inset-x-0 z-30 transition-[transform,height,background-color,box-shadow] duration-[280ms] ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform ${
+        className={`fixed top-0 inset-x-0 z-30 border-b border-[#C9A44C]/18 transition-[transform,height,background-color,box-shadow] duration-[280ms] ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform ${
           effectiveVisible ? 'translate-y-0' : '-translate-y-full'
         } ${
           condensed
-            ? 'h-14 bg-[#120D0A]/88 backdrop-blur-md nav-shadow'
+            ? 'h-14 bg-[#120D0A]/92 backdrop-blur-md nav-shadow'
             : 'h-16 bg-[#120D0A]/98 backdrop-blur-sm'
         } text-[#F8F6F2]`}
       >
-        {/* Subtle ambient warm amber glow behind the header */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-60"
-          style={{
-            background:
-              'radial-gradient(ellipse 60% 100% at 50% 0%, rgba(201,164,76,0.12) 0%, transparent 75%)',
-          }}
-        />
-
-        <div className="relative mx-auto flex h-full max-w-[1200px] items-center justify-between gap-2 sm:gap-4 px-3 sm:px-4">
-          {/* Zone 1: Brand Lockup with subtle hover aura */}
+        <div className="relative mx-auto flex h-full max-w-[1200px] items-center justify-between gap-2 sm:gap-4 px-4">
+          {/* Zone 1: Brand Lockup */}
           <a
             href="#top"
             onClick={(e) => {
@@ -236,31 +226,26 @@ export function Header({
               onResetHome?.();
               scrollToSection('top');
             }}
-            className="group flex min-h-[44px] items-center min-w-0 py-1 focus-visible:rounded-lg transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98]"
+            className="group flex min-h-[44px] items-center min-w-0 py-1 focus-visible:rounded-lg transition-opacity duration-200 hover:opacity-90 active:scale-[0.98]"
             aria-label={t.storeName}
           >
-            <Logo
-              lang={lang}
-              tone="gold"
-              variant="adaptive"
-              className="transition-[filter] duration-300 group-hover:drop-shadow-[0_0_10px_rgba(201,164,76,0.45)]"
-            />
+            <Logo lang={lang} tone="gold" variant="adaptive" />
           </a>
 
           {/* Zone 2: Desktop Scrollspy Navigation with gliding active indicator */}
           <nav
             ref={navRef}
             aria-label={t.nav.menu}
-            className="relative hidden lg:flex items-center gap-7 text-sm"
+            className="relative hidden lg:flex items-center gap-8 text-sm"
           >
             <button
               ref={homeTabRef}
               type="button"
               onClick={() => scrollToSection('top')}
-              className={`relative min-h-[40px] whitespace-nowrap shrink-0 px-1.5 font-medium transition-all duration-200 hover:-translate-y-[1px] ${
+              className={`relative min-h-[40px] whitespace-nowrap shrink-0 px-1 font-medium transition-colors duration-200 ${
                 activeSection === 'home'
-                  ? 'text-[#E3C476] drop-shadow-[0_0_10px_rgba(201,164,76,0.45)]'
-                  : 'text-[#F8F6F2]/80 hover:text-[#F8F6F2]'
+                  ? 'text-[#E3C476]'
+                  : 'text-[#F8F6F2]/75 hover:text-[#F8F6F2]'
               }`}
             >
               {t.nav.home}
@@ -271,10 +256,10 @@ export function Header({
                 ref={featuredTabRef}
                 type="button"
                 onClick={() => scrollToSection('featured')}
-                className={`relative min-h-[40px] whitespace-nowrap shrink-0 px-1.5 font-medium transition-all duration-200 hover:-translate-y-[1px] ${
+                className={`relative min-h-[40px] whitespace-nowrap shrink-0 px-1 font-medium transition-colors duration-200 ${
                   activeSection === 'featured'
-                    ? 'text-[#E3C476] drop-shadow-[0_0_10px_rgba(201,164,76,0.45)]'
-                    : 'text-[#F8F6F2]/80 hover:text-[#F8F6F2]'
+                    ? 'text-[#E3C476]'
+                    : 'text-[#F8F6F2]/75 hover:text-[#F8F6F2]'
                 }`}
               >
                 {t.nav.featured}
@@ -285,10 +270,10 @@ export function Header({
               ref={collectionTabRef}
               type="button"
               onClick={() => scrollToSection('collection')}
-              className={`relative min-h-[40px] whitespace-nowrap shrink-0 px-1.5 font-medium transition-all duration-200 hover:-translate-y-[1px] ${
+              className={`relative min-h-[40px] whitespace-nowrap shrink-0 px-1 font-medium transition-colors duration-200 ${
                 activeSection === 'collection'
-                  ? 'text-[#E3C476] drop-shadow-[0_0_10px_rgba(201,164,76,0.45)]'
-                  : 'text-[#F8F6F2]/80 hover:text-[#F8F6F2]'
+                  ? 'text-[#E3C476]'
+                  : 'text-[#F8F6F2]/75 hover:text-[#F8F6F2]'
               }`}
             >
               {t.nav.collection}
@@ -298,7 +283,7 @@ export function Header({
             {indicator.ready && (
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute bottom-0 left-0 h-[2px] rounded-full bg-gradient-to-r from-[#C9A44C]/80 via-[#F0D68A] to-[#C9A44C]/80 shadow-[0_0_10px_rgba(201,164,76,0.85)] transition-[transform,width] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                className="pointer-events-none absolute bottom-0 left-0 h-[2px] rounded-full bg-[#C9A44C] transition-[transform,width] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
                 style={{
                   width: `${indicator.width}px`,
                   transform: `translateX(${indicator.left}px)`,
@@ -308,19 +293,19 @@ export function Header({
           </nav>
 
           {/* Zone 3: Language + Cart + Morphing Menu */}
-          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <LanguageToggle lang={lang} onChange={onLanguageChange} tone="dark" />
 
             <button
               type="button"
               onClick={onOpenCart}
               aria-label={`${t.nav.cart} (${cartCount})`}
-              className="btn-glow-outline relative inline-flex h-[44px] w-[44px] items-center justify-center rounded-[12px] border border-[#C9A44C]/25 bg-[#1E1511]/70 text-[#F8F6F2] hover:border-[#C9A44C]/70 hover:bg-[#1E1511] active:scale-95"
+              className="relative inline-flex h-[42px] w-[42px] items-center justify-center rounded-[11px] border border-[#C9A44C]/22 bg-[#1E1511]/60 text-[#F8F6F2] transition-colors hover:border-[#C9A44C]/55 hover:bg-[#1E1511] active:scale-95"
             >
-              <ShoppingBag className="h-5 w-5" aria-hidden="true" />
+              <ShoppingBag className="h-[19px] w-[19px]" aria-hidden="true" />
               {cartCount > 0 && (
                 <span
-                  className={`tabular-nums absolute top-1.5 end-1.5 inline-flex min-w-[18px] h-[18px] items-center justify-center rounded-full bg-[#C9A44C] px-1 text-[11px] font-bold text-[#120D0A] shadow-[0_0_10px_rgba(201,164,76,0.7)] ${
+                  className={`tabular-nums absolute top-1 end-1 inline-flex min-w-[18px] h-[18px] items-center justify-center rounded-full bg-[#C9A44C] px-1 text-[11px] font-bold text-[#120D0A] ${
                     badgePop ? 'animate-badge-pop' : ''
                   }`}
                 >
@@ -334,7 +319,7 @@ export function Header({
               onClick={() => setMenuOpen((prev) => !prev)}
               aria-label={menuOpen ? t.nav.closeMenu : t.nav.menu}
               aria-expanded={menuOpen}
-              className="btn-glow-outline inline-flex h-[44px] w-[44px] items-center justify-center rounded-[12px] border border-[#C9A44C]/25 bg-[#1E1511]/70 text-[#F8F6F2] hover:border-[#C9A44C]/70 hover:bg-[#1E1511] active:scale-95"
+              className="inline-flex h-[42px] w-[42px] items-center justify-center rounded-[11px] border border-[#C9A44C]/22 bg-[#1E1511]/60 text-[#F8F6F2] transition-colors hover:border-[#C9A44C]/55 hover:bg-[#1E1511] active:scale-95"
             >
               {/* Morphing Hamburger -> X */}
               <span className="relative flex h-4 w-5 flex-col justify-between" aria-hidden="true">
@@ -358,20 +343,13 @@ export function Header({
           </div>
         </div>
 
-        {/* Living bottom shimmer rail + live scroll progress indicator */}
+        {/* Crisp subtle scroll progress hairline */}
         <div
           aria-hidden="true"
-          className="nav-shimmer-track pointer-events-none absolute inset-x-0 bottom-0 h-[1.5px] bg-[#C9A44C]/20"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-[1.5px] overflow-hidden bg-transparent"
         >
           <div
-            className="nav-shimmer-beam h-full w-1/3"
-            style={{
-              background:
-                'linear-gradient(90deg, transparent 0%, rgba(240,214,138,0.85) 50%, transparent 100%)',
-            }}
-          />
-          <div
-            className="absolute inset-y-0 start-0 w-full origin-left rtl:origin-right bg-gradient-to-r from-[#C9A44C] via-[#F0D68A] to-[#C9A44C] shadow-[0_0_8px_rgba(201,164,76,0.75)] transition-transform duration-150 ease-out"
+            className="h-full w-full origin-left rtl:origin-right bg-[#C9A44C]/85 transition-transform duration-150 ease-out"
             style={{ transform: `scaleX(${scrollProgress})` }}
           />
         </div>

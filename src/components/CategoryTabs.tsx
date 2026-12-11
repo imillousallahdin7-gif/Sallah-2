@@ -28,20 +28,20 @@ export function CategoryTabs({
 
   return (
     <div
-      className={`sticky z-20 border-b border-[rgba(18,13,10,0.10)] bg-[#F8F6F2]/95 backdrop-blur-sm transition-[top] duration-[250ms] ease-out ${topOffsetClass}`}
+      className={`sticky z-20 border-b border-[rgba(18,13,10,0.08)] bg-[#F8F6F2]/96 backdrop-blur-md transition-[top] duration-[250ms] ease-out ${topOffsetClass}`}
     >
       <div className="relative mx-auto max-w-[1200px] px-4">
         <div
           role="tablist"
           aria-label={t.nav.categories}
-          className="no-scrollbar flex snap-x snap-mandatory items-center gap-5 overflow-x-auto py-0.5 pe-6"
+          className="no-scrollbar flex snap-x snap-mandatory items-center gap-6 overflow-x-auto py-0.5 pe-6"
         >
           <button
             type="button"
             role="tab"
             aria-selected={selectedCategoryId === 'all'}
             onClick={() => onSelect('all')}
-            className={`relative min-h-[44px] shrink-0 snap-start whitespace-nowrap px-1 py-2.5 text-sm transition-colors ${
+            className={`relative min-h-[46px] shrink-0 snap-start whitespace-nowrap px-1 py-2.5 text-sm transition-colors ${
               selectedCategoryId === 'all'
                 ? 'font-semibold text-[#120D0A]'
                 : 'font-normal text-[#6B615A] hover:text-[#120D0A]'
@@ -51,7 +51,7 @@ export function CategoryTabs({
             {selectedCategoryId === 'all' && (
               <span
                 aria-hidden="true"
-                className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[#C9A44C] shadow-[0_0_8px_rgba(201,164,76,0.7)]"
+                className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[#C9A44C]"
               />
             )}
           </button>
@@ -65,14 +65,14 @@ export function CategoryTabs({
                 role="tab"
                 aria-selected={active}
                 onClick={() => onSelect(cat.id)}
-                className={`relative inline-flex min-h-[44px] shrink-0 snap-start items-center gap-2 whitespace-nowrap px-1 py-2.5 text-sm transition-colors ${
+                className={`relative inline-flex min-h-[46px] shrink-0 snap-start items-center gap-2 whitespace-nowrap px-1 py-2.5 text-sm transition-colors ${
                   active
                     ? 'font-semibold text-[#120D0A]'
                     : 'font-normal text-[#6B615A] hover:text-[#120D0A]'
                 }`}
               >
                 {cat.coverImage && (
-                  <span className="h-6 w-6 shrink-0 overflow-hidden rounded-full border border-[rgba(18,13,10,0.10)] bg-white">
+                  <span className="h-6 w-6 shrink-0 overflow-hidden rounded-full border border-[rgba(18,13,10,0.10)] bg-[#F4EFE6]">
                     <ProductImage
                       src={cat.coverImage}
                       alt=""
@@ -86,7 +86,7 @@ export function CategoryTabs({
                 {active && (
                   <span
                     aria-hidden="true"
-                    className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[#C9A44C] shadow-[0_0_8px_rgba(201,164,76,0.7)]"
+                    className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[#C9A44C]"
                   />
                 )}
               </button>

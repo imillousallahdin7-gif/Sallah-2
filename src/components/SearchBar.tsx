@@ -44,7 +44,7 @@ export function SearchBar({
         onChange={(e) => setLocalValue(e.target.value)}
         placeholder={t.collection.searchPlaceholder}
         aria-label={t.collection.searchPlaceholder}
-        className="h-12 w-full rounded-full border border-[rgba(18,13,10,0.14)] bg-white ps-11 pe-12 text-sm text-[#120D0A] placeholder:text-[#6B615A] focus:border-[#C9A44C] focus:outline-none sm:text-base"
+        className="h-12 w-full rounded-[12px] border border-[rgba(18,13,10,0.12)] bg-white ps-11 pe-12 text-sm text-[#120D0A] shadow-[0_1px_2px_rgba(18,13,10,0.03)] transition-[border-color,box-shadow] placeholder:text-[#6B615A] focus:border-[#C9A44C] focus:ring-2 focus:ring-[#C9A44C]/15 focus:outline-none sm:text-[15px]"
       />
       {localValue && (
         <button
@@ -54,7 +54,7 @@ export function SearchBar({
             onDebouncedChange('');
           }}
           aria-label={t.collection.clearSearch}
-          className="absolute top-1/2 end-1 flex h-[44px] w-[44px] -translate-y-1/2 items-center justify-center rounded-full text-[#6B615A] hover:text-[#120D0A] transition-colors"
+          className="absolute top-1/2 end-1 flex h-[40px] w-[40px] -translate-y-1/2 items-center justify-center rounded-[10px] text-[#6B615A] transition-colors hover:bg-[#F8F6F2] hover:text-[#120D0A]"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>

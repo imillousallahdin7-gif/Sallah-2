@@ -30,17 +30,19 @@ export function ProductGrid({
 
   if (loading) {
     return (
-      <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
         {Array.from({ length: 4 }).map((_, idx) => (
           <div
             key={idx}
-            className="relative overflow-hidden rounded-[20px] border border-[rgba(18,13,10,0.10)] bg-white p-3.5"
+            className="relative overflow-hidden rounded-[20px] border border-[rgba(18,13,10,0.09)] bg-white"
           >
-            <ArabesquePattern opacity={0.04} />
-            <div className="relative aspect-square w-full animate-pulse rounded-[14px] bg-[#F8F6F2]" />
-            <div className="relative mt-4 h-4 w-3/4 animate-pulse rounded bg-[#F8F6F2]" />
-            <div className="relative mt-2 h-3 w-full animate-pulse rounded bg-[#F8F6F2]" />
-            <div className="relative mt-4 h-11 w-full animate-pulse rounded-[12px] bg-[#F8F6F2]" />
+            <div className="relative aspect-square w-full animate-pulse bg-[#F4EFE6]" />
+            <div className="p-4 sm:p-5">
+              <div className="h-3 w-1/3 animate-pulse rounded bg-[#F4EFE6]" />
+              <div className="mt-2 h-4 w-3/4 animate-pulse rounded bg-[#F4EFE6]" />
+              <div className="mt-2 h-3 w-full animate-pulse rounded bg-[#F4EFE6]" />
+              <div className="mt-4 h-11 w-full animate-pulse rounded-[12px] bg-[#F4EFE6]" />
+            </div>
           </div>
         ))}
       </div>
@@ -110,7 +112,7 @@ export function ProductGrid({
   }
 
   return (
-    <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
+    <div className="grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
       {products.map((product) => (
         <ProductCard
           key={product.id}
