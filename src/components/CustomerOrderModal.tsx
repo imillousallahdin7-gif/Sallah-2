@@ -138,7 +138,7 @@ export function CustomerOrderModal({
       variant="sheet"
       maxWidthClass="max-w-lg"
     >
-      <div className="shrink-0 flex items-center justify-between border-b border-[rgba(18,13,10,0.10)] px-5 py-4">
+      <div className="shrink-0 flex items-center justify-between border-b border-[rgba(18,13,10,0.08)] bg-[#FAF8F4] px-5 py-4">
         <h2 id="order-modal-title" className="font-display text-2xl font-semibold text-[#120D0A]">
           {submittedUrl ? t.order.confirmedTitle : t.order.title}
         </h2>
@@ -146,7 +146,7 @@ export function CustomerOrderModal({
           type="button"
           onClick={onClose}
           aria-label={t.product.close}
-          className="inline-flex h-[44px] w-[44px] items-center justify-center rounded-[12px] text-[#120D0A] hover:bg-[#F8F6F2] transition-colors"
+          className="inline-flex h-[44px] w-[44px] items-center justify-center rounded-[12px] text-[#120D0A] hover:bg-[#EFEADF] transition-colors"
         >
           <X className="h-5 w-5" aria-hidden="true" />
         </button>
@@ -200,7 +200,7 @@ export function CustomerOrderModal({
             <p className="text-sm text-[#6B615A]">{t.order.subtitle}</p>
 
             {/* Compact summary */}
-            <div className="rounded-[14px] border border-[rgba(18,13,10,0.10)] bg-[#F8F6F2] p-3.5 space-y-2">
+            <div className="rounded-[14px] border border-[rgba(18,13,10,0.08)] bg-[#F4EFE6]/70 p-3.5 space-y-2">
               <p className="text-xs font-semibold text-[#8A6A1F]">{t.order.summaryTitle}</p>
               <ul className="space-y-1 text-xs sm:text-sm text-[#120D0A]">
                 {items.map((item) => (
@@ -242,7 +242,7 @@ export function CustomerOrderModal({
                   if (errors.fullName) setErrors((prev) => ({ ...prev, fullName: undefined }));
                 }}
                 placeholder={t.order.fullNamePlaceholder}
-                className="h-11 w-full rounded-[12px] border border-[rgba(18,13,10,0.16)] bg-white px-3.5 text-sm text-[#120D0A] focus:border-[#C9A44C] focus:outline-none"
+                className="h-11 w-full rounded-[12px] border border-[rgba(18,13,10,0.16)] bg-white px-3.5 text-sm text-[#120D0A] focus:border-[#C9A44C] focus:ring-2 focus:ring-[#C9A44C]/15 focus:outline-none"
               />
               {errors.fullName && (
                 <p className="mt-1 text-xs text-[#B42318]">{errors.fullName}</p>
@@ -264,7 +264,7 @@ export function CustomerOrderModal({
                   if (errors.phone) setErrors((prev) => ({ ...prev, phone: undefined }));
                 }}
                 placeholder={t.order.phonePlaceholder}
-                className="h-11 w-full rounded-[12px] border border-[rgba(18,13,10,0.16)] bg-white px-3.5 text-sm text-[#120D0A] focus:border-[#C9A44C] focus:outline-none"
+                className="h-11 w-full rounded-[12px] border border-[rgba(18,13,10,0.16)] bg-white px-3.5 text-sm text-[#120D0A] focus:border-[#C9A44C] focus:ring-2 focus:ring-[#C9A44C]/15 focus:outline-none"
               />
               {errors.phone && (
                 <p className="mt-1 text-xs text-[#B42318]">{errors.phone}</p>
@@ -282,7 +282,7 @@ export function CustomerOrderModal({
                   setCityChoice(e.target.value);
                   if (errors.city) setErrors((prev) => ({ ...prev, city: undefined }));
                 }}
-                className="h-11 w-full rounded-[12px] border border-[rgba(18,13,10,0.16)] bg-white px-3.5 text-sm text-[#120D0A] focus:border-[#C9A44C] focus:outline-none"
+                className="h-11 w-full rounded-[12px] border border-[rgba(18,13,10,0.16)] bg-white px-3.5 text-sm text-[#120D0A] focus:border-[#C9A44C] focus:ring-2 focus:ring-[#C9A44C]/15 focus:outline-none"
               >
                 <option value="">{t.order.cityPlaceholder}</option>
                 {availableCities.map((city) => (
@@ -303,7 +303,7 @@ export function CustomerOrderModal({
                     if (errors.city) setErrors((prev) => ({ ...prev, city: undefined }));
                   }}
                   placeholder={t.order.otherCityPlaceholder}
-                  className="mt-2 h-11 w-full rounded-[12px] border border-[rgba(18,13,10,0.16)] bg-white px-3.5 text-sm text-[#120D0A] focus:border-[#C9A44C] focus:outline-none"
+                  className="mt-2 h-11 w-full rounded-[12px] border border-[rgba(18,13,10,0.16)] bg-white px-3.5 text-sm text-[#120D0A] focus:border-[#C9A44C] focus:ring-2 focus:ring-[#C9A44C]/15 focus:outline-none"
                 />
               )}
               {errors.city && (
@@ -325,7 +325,7 @@ export function CustomerOrderModal({
                   if (errors.address) setErrors((prev) => ({ ...prev, address: undefined }));
                 }}
                 placeholder={t.order.addressPlaceholder}
-                className="h-11 w-full rounded-[12px] border border-[rgba(18,13,10,0.16)] bg-white px-3.5 text-sm text-[#120D0A] focus:border-[#C9A44C] focus:outline-none"
+                className="h-11 w-full rounded-[12px] border border-[rgba(18,13,10,0.16)] bg-white px-3.5 text-sm text-[#120D0A] focus:border-[#C9A44C] focus:ring-2 focus:ring-[#C9A44C]/15 focus:outline-none"
               />
               {errors.address && (
                 <p className="mt-1 text-xs text-[#B42318]">{errors.address}</p>
@@ -342,7 +342,7 @@ export function CustomerOrderModal({
                 value={form.note}
                 onChange={(e) => setForm({ ...form, note: e.target.value })}
                 placeholder={t.order.notePlaceholder}
-                className="w-full rounded-[12px] border border-[rgba(18,13,10,0.16)] bg-white px-3.5 py-2.5 text-sm text-[#120D0A] focus:border-[#C9A44C] focus:outline-none"
+                className="w-full rounded-[12px] border border-[rgba(18,13,10,0.16)] bg-white px-3.5 py-2.5 text-sm text-[#120D0A] focus:border-[#C9A44C] focus:ring-2 focus:ring-[#C9A44C]/15 focus:outline-none"
               />
             </div>
           </div>

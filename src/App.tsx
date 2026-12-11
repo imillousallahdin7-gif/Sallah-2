@@ -174,12 +174,7 @@ export default function App() {
     };
   }, [routeAdmin]);
 
-  const featuredProducts = useMemo(
-    () => products.filter((p) => p.active && p.featured),
-    [products],
-  );
-
-  // Scrollspy for Home / Featured / Collection
+  // Scrollspy for Home / Collection
   useEffect(() => {
     if (routeAdmin) return;
     let raf: number | null = null;
@@ -188,15 +183,12 @@ export default function App() {
       raf = window.requestAnimationFrame(() => {
         raf = null;
         const collectionEl = document.getElementById('collection');
-        const featuredEl = document.getElementById('featured');
         const offset = 150;
         const nearBottom =
           window.scrollY > 40 &&
           window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24;
         if (nearBottom || (collectionEl && collectionEl.getBoundingClientRect().top <= offset)) {
           setActiveSection('collection');
-        } else if (featuredEl && featuredEl.getBoundingClientRect().top <= offset) {
-          setActiveSection('featured');
         } else {
           setActiveSection('home');
         }
@@ -208,7 +200,7 @@ export default function App() {
       window.removeEventListener('scroll', onScroll);
       if (raf !== null) window.cancelAnimationFrame(raf);
     };
-  }, [routeAdmin, featuredProducts.length]);
+  }, [routeAdmin]);
 
   const navigateToAdmin = () => {
     window.history.pushState({}, '', '#/admin');
@@ -381,7 +373,6 @@ export default function App() {
           onSelectCategory={setSelectedCategoryId}
           settings={settings}
           onNavigateAdmin={navigateToAdmin}
-          hasFeatured={featuredProducts.length > 0}
           activeSection={activeSection}
           lockVisible={anyOverlayOpen || searchFocused}
           onVisibilityChange={setHeaderState}
@@ -394,51 +385,7 @@ export default function App() {
         <main className="relative z-[1]">
           <Hero lang={lang} settings={settings} />
 
-          {/* Optional Featured Row */}
-          {featuredProducts.length > 0 && (
-            <>
-              <OrnamentalDivider className="my-10 sm:my-12" />
-              <section
-                id="featured"
-                aria-labelledby="featured-title"
-                className="mx-auto max-w-[1200px] px-4"
-              >
-                <div className="mb-6 flex items-end justify-between gap-4">
-                  <div>
-                    {lang === 'fr' ? (
-                      <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#8A6A1F]">
-                        {t.featured.eyebrow}
-                      </p>
-                    ) : (
-                      <p className="text-sm font-semibold text-[#8A6A1F]">
-                        {t.featured.eyebrow}
-                      </p>
-                    )}
-                    <h2
-                      id="featured-title"
-                      className="font-display mt-1 text-2xl sm:text-3xl font-semibold text-[#120D0A]"
-                    >
-                      {t.featured.title}
-                    </h2>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
-                  {featuredProducts.slice(0, 8).map((product) => (
-                    <ProductCard
-                      key={`feat-${product.id}`}
-                      product={product}
-                      lang={lang}
-                      onOpenDetail={setDetailProduct}
-                      onQuickAdd={handleQuickAdd}
-                    />
-                  ))}
-                </div>
-              </section>
-            </>
-          )}
-
-          <OrnamentalDivider className="my-10 sm:my-14" />
+          <OrnamentalDivider className="my-10 sm:my-12" />
 
           {/* Collection Header & Search */}
           <section id="collection" aria-labelledby="collection-title">

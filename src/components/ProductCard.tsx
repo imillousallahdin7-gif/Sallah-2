@@ -68,7 +68,7 @@ export function ProductCard({
       <button
         type="button"
         onClick={() => onOpenDetail(product)}
-        className="relative aspect-square w-full overflow-hidden bg-[#F4EFE6] p-4 sm:p-5 text-start focus-visible:outline-offset-[-2px]"
+        className="relative aspect-square w-full overflow-hidden bg-[radial-gradient(circle_at_50%_42%,#FAF6EE_0%,#EFE8DA_100%)] p-4 sm:p-6 text-start focus-visible:outline-offset-[-2px]"
         aria-label={primaryHeading}
       >
         <ProductImage
@@ -81,14 +81,14 @@ export function ProductCard({
           }`}
         />
         {allOutOfStock ? (
-          <span className="absolute top-3 start-3 rounded-[8px] border border-[rgba(18,13,10,0.12)] bg-[#F8F6F2]/95 px-2.5 py-1 text-[11px] font-medium text-[#6B615A]">
+          <span className="absolute top-3 start-3 rounded-[6px] border border-[rgba(18,13,10,0.12)] bg-[#F8F6F2]/95 px-2.5 py-1 text-[11px] font-medium text-[#6B615A]">
             {t.collection.outOfStock}
           </span>
         ) : (
           discountPercent >= 5 && (
             <span
               dir="ltr"
-              className="tabular-nums absolute top-3 end-3 rounded-[8px] bg-[#120D0A] px-2 py-0.5 text-[11px] font-semibold text-[#E3C476]"
+              className="tabular-nums absolute top-3 end-3 rounded-[6px] bg-[#120D0A]/92 px-2 py-0.5 text-[11px] font-semibold tracking-wide text-[#E3C476]"
             >
               -{discountPercent}%
             </span>

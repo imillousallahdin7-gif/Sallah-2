@@ -23,13 +23,13 @@ export function LanguageToggle({ lang, onChange, tone = 'dark' }: LanguageToggle
         type="button"
         onClick={() => onChange('ar')}
         aria-pressed={lang === 'ar'}
-        className={`inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-[7px] px-2 text-[11px] font-semibold tracking-wide transition-all duration-200 whitespace-nowrap shrink-0 ${
+        className={`inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-[7px] px-2 text-[11px] font-semibold tracking-wide transition-colors duration-150 whitespace-nowrap shrink-0 ${
           lang === 'ar'
             ? isDark
-              ? 'bg-[#C9A44C] text-[#120D0A] shadow-[0_0_12px_rgba(201,164,76,0.5)]'
-              : 'bg-[#120D0A] text-[#F8F6F2] shadow-[0_0_10px_rgba(201,164,76,0.28)]'
+              ? 'bg-[#C9A44C] text-[#120D0A]'
+              : 'bg-[#120D0A] text-[#F8F6F2]'
             : isDark
-              ? 'text-[#F8F6F2]/85 hover:text-[#F8F6F2]'
+              ? 'text-[#F8F6F2]/80 hover:text-[#F8F6F2]'
               : 'text-[#6B615A] hover:text-[#120D0A]'
         }`}
       >
@@ -39,13 +39,13 @@ export function LanguageToggle({ lang, onChange, tone = 'dark' }: LanguageToggle
         type="button"
         onClick={() => onChange('fr')}
         aria-pressed={lang === 'fr'}
-        className={`inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-[7px] px-2 text-[11px] font-semibold tracking-wide transition-all duration-200 whitespace-nowrap shrink-0 ${
+        className={`inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-[7px] px-2 text-[11px] font-semibold tracking-wide transition-colors duration-150 whitespace-nowrap shrink-0 ${
           lang === 'fr'
             ? isDark
-              ? 'bg-[#C9A44C] text-[#120D0A] shadow-[0_0_12px_rgba(201,164,76,0.5)]'
-              : 'bg-[#120D0A] text-[#F8F6F2] shadow-[0_0_10px_rgba(201,164,76,0.28)]'
+              ? 'bg-[#C9A44C] text-[#120D0A]'
+              : 'bg-[#120D0A] text-[#F8F6F2]'
             : isDark
-              ? 'text-[#F8F6F2]/85 hover:text-[#F8F6F2]'
+              ? 'text-[#F8F6F2]/80 hover:text-[#F8F6F2]'
               : 'text-[#6B615A] hover:text-[#120D0A]'
         }`}
       >

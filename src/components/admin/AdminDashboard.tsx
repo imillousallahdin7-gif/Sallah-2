@@ -413,7 +413,7 @@ export default function AdminDashboard({
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         placeholder={t.collection.searchPlaceholder}
-                        className="h-11 w-full rounded-full border border-[rgba(18,13,10,0.14)] bg-white ps-10 pe-4 text-sm"
+                        className="h-11 w-full rounded-[12px] border border-[rgba(18,13,10,0.12)] bg-white ps-10 pe-4 text-sm focus:border-[#C9A44C] focus:ring-2 focus:ring-[#C9A44C]/15 focus:outline-none"
                       />
                     </div>
                     {categories.length > 0 && (
@@ -421,7 +421,7 @@ export default function AdminDashboard({
                         value={categoryFilter}
                         onChange={(e) => setCategoryFilter(e.target.value)}
                         aria-label={t.nav.categories}
-                        className="h-11 rounded-full border border-[rgba(18,13,10,0.14)] bg-white px-4 text-sm text-[#120D0A]"
+                        className="h-11 rounded-[12px] border border-[rgba(18,13,10,0.12)] bg-white px-4 text-sm text-[#120D0A] focus:border-[#C9A44C] focus:ring-2 focus:ring-[#C9A44C]/15 focus:outline-none"
                       >
                         <option value="all">{t.admin.allCategories}</option>
                         {categories.map((c) => (
@@ -479,7 +479,7 @@ export default function AdminDashboard({
                           }`}
                         >
                           <div className="flex items-center gap-3 min-w-0">
-                            <div className="h-14 w-14 shrink-0 overflow-hidden rounded-[10px] border border-[rgba(18,13,10,0.10)] bg-white p-1">
+                            <div className="h-14 w-14 shrink-0 overflow-hidden rounded-[10px] border border-[rgba(18,13,10,0.08)] bg-[#F4EFE6] p-1">
                               <ProductImage
                                 src={prod.images[0]}
                                 alt={getLocalizedText(prod.nameFr, prod.nameAr, lang) || prod.brand || ''}

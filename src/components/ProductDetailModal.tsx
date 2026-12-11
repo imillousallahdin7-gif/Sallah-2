@@ -155,9 +155,9 @@ export function ProductDetailModal({
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <div className="grid grid-cols-1 md:grid-cols-2">
           {/* Swipeable gallery */}
-          <div className="relative bg-white p-4 sm:p-6 border-b md:border-b-0 md:border-e border-[rgba(18,13,10,0.10)]">
+          <div className="relative bg-[#FAF8F4] p-4 sm:p-6 border-b md:border-b-0 md:border-e border-[rgba(18,13,10,0.08)]">
             <div
-              className="relative aspect-square w-full overflow-hidden rounded-[16px] bg-white"
+              className="relative aspect-square w-full overflow-hidden rounded-[16px] bg-[radial-gradient(circle_at_50%_45%,#FAF6EE_0%,#EFE8DA_100%)] p-4 sm:p-6"
               onTouchStart={(e) => {
                 touchStartX.current = e.touches[0]?.clientX ?? null;
               }}
@@ -190,39 +190,43 @@ export function ProductDetailModal({
                     type="button"
                     onClick={goPrev}
                     aria-label={t.product.prevImage}
-                    className="absolute top-1/2 start-2 -translate-y-1/2 inline-flex h-[44px] w-[44px] items-center justify-center rounded-full bg-white/95 border border-[rgba(18,13,10,0.12)] text-[#120D0A] hover:bg-[#F8F6F2] transition-colors"
+                    className="absolute top-1/2 start-2.5 -translate-y-1/2 inline-flex h-[40px] w-[40px] items-center justify-center rounded-full bg-white/95 border border-[rgba(18,13,10,0.12)] text-[#120D0A] shadow-sm hover:bg-white transition-colors"
                   >
-                    <ChevronLeft className="h-5 w-5 rtl:rotate-180" aria-hidden="true" />
+                    <ChevronLeft className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
                   </button>
                   <button
                     type="button"
                     onClick={goNext}
                     aria-label={t.product.nextImage}
-                    className="absolute top-1/2 end-2 -translate-y-1/2 inline-flex h-[44px] w-[44px] items-center justify-center rounded-full bg-white/95 border border-[rgba(18,13,10,0.12)] text-[#120D0A] hover:bg-[#F8F6F2] transition-colors"
+                    className="absolute top-1/2 end-2.5 -translate-y-1/2 inline-flex h-[40px] w-[40px] items-center justify-center rounded-full bg-white/95 border border-[rgba(18,13,10,0.12)] text-[#120D0A] shadow-sm hover:bg-white transition-colors"
                   >
-                    <ChevronRight className="h-5 w-5 rtl:rotate-180" aria-hidden="true" />
+                    <ChevronRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
                   </button>
                 </>
               )}
             </div>
 
             {images.length > 1 && (
-              <div className="mt-2.5 flex items-center justify-center gap-1">
-                {images.map((_, idx) => (
+              <div className="mt-3 flex items-center justify-center gap-2 overflow-x-auto py-0.5">
+                {images.map((imgSrc, idx) => (
                   <button
                     key={idx}
                     type="button"
                     onClick={() => setActiveImageIdx(idx)}
                     aria-label={`${idx + 1} / ${images.length}`}
                     aria-current={activeImageIdx === idx ? 'true' : undefined}
-                    className="inline-flex h-11 min-w-[36px] items-center justify-center px-1"
+                    className={`relative h-12 w-12 shrink-0 overflow-hidden rounded-[10px] border bg-[#F4EFE6] p-1 transition-all ${
+                      activeImageIdx === idx
+                        ? 'border-[#C9A44C] ring-1 ring-[#C9A44C]'
+                        : 'border-[rgba(18,13,10,0.10)] opacity-70 hover:opacity-100'
+                    }`}
                   >
-                    <span
-                      className={`block h-2 rounded-full transition-all ${
-                        activeImageIdx === idx
-                          ? 'w-6 bg-[#C9A44C]'
-                          : 'w-2 bg-[rgba(18,13,10,0.20)] hover:bg-[rgba(18,13,10,0.40)]'
-                      }`}
+                    <ProductImage
+                      src={imgSrc}
+                      alt=""
+                      width={48}
+                      height={48}
+                      className="h-full w-full object-contain"
                     />
                   </button>
                 ))}
@@ -234,7 +238,13 @@ export function ProductDetailModal({
           <div className="flex flex-col p-5 sm:p-6 space-y-5">
             <div className="md:pe-12">
               {(product.brand || categoryLabel) && (
-                <p className="text-xs font-medium text-[#8A6A1F]">
+                <p
+                  className={`text-[#8A6A1F] ${
+                    lang === 'fr'
+                      ? 'text-[11px] font-semibold uppercase tracking-[0.16em]'
+                      : 'text-xs font-semibold'
+                  }`}
+                >
                   {[categoryLabel, product.brand].filter(Boolean).join(' · ')}
                 </p>
               )}
@@ -345,19 +355,21 @@ export function ProductDetailModal({
             {/* Olfactory notes */}
             {product.notes && product.notes.length > 0 && (
               <div>
-                <p className="mb-2 text-xs font-medium text-[#6B615A]">
+                <p className="mb-1.5 text-xs font-medium text-[#6B615A]">
                   {t.product.notes}
                 </p>
-                <div className="flex flex-wrap gap-2">
+                <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-medium text-[#120D0A]">
                   {product.notes.map((note, idx) => (
-                    <span
-                      key={idx}
-                      className="rounded-full border border-[rgba(18,13,10,0.12)] bg-[#F8F6F2] px-3 py-1 text-xs text-[#120D0A]"
-                    >
-                      {note}
+                    <span key={idx} className="inline-flex items-center gap-2">
+                      <span>{note}</span>
+                      {idx < (product.notes?.length ?? 0) - 1 && (
+                        <span aria-hidden="true" className="text-[#C9A44C]">
+                          ·
+                        </span>
+                      )}
                     </span>
                   ))}
-                </div>
+                </p>
               </div>
             )}
 

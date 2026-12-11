@@ -96,10 +96,16 @@ export function Hero({ lang, settings }: HeroProps) {
   return (
     <section aria-labelledby="hero-heading" className="mx-auto max-w-[1200px] px-4 pt-5 sm:pt-8">
       {/* Split Editorial Luxury Showcase */}
-      <div className="relative overflow-hidden rounded-[24px] border border-[#C9A44C]/30 bg-[#120D0A] text-[#F8F6F2] shadow-[0_20px_50px_rgba(18,13,10,0.16)]">
+      <div className="relative overflow-hidden rounded-[24px] border border-[#C9A44C]/32 bg-[#120D0A] text-[#F8F6F2] shadow-[0_24px_60px_rgba(18,13,10,0.18)]">
+        {/* Subtle inset architectural hairline on desktop */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-3 z-10 hidden rounded-[16px] border border-[#C9A44C]/14 lg:block"
+        />
+
         <div className="grid grid-cols-1 items-stretch lg:grid-cols-12">
           {/* Visual Perfume Photography Panel (unobscured crystal bottle, oud, saffron) */}
-          <div className="relative order-1 aspect-[16/10] w-full overflow-hidden bg-[#18100C] lg:order-2 lg:col-span-6 lg:aspect-auto lg:min-h-[470px]">
+          <div className="relative order-1 aspect-[16/10] w-full overflow-hidden bg-[#18100C] lg:order-2 lg:col-span-6 lg:aspect-auto lg:min-h-[490px]">
             {effectiveHeroUrl ? (
               <>
                 <img
@@ -121,7 +127,7 @@ export function Hero({ lang, settings }: HeroProps) {
                 />
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-y-0 start-0 hidden w-24 bg-gradient-to-r from-[#120D0A] via-[#120D0A]/55 to-transparent rtl:bg-gradient-to-l lg:block"
+                  className="pointer-events-none absolute inset-y-0 start-0 hidden w-28 bg-gradient-to-r from-[#120D0A] via-[#120D0A]/55 to-transparent rtl:bg-gradient-to-l lg:block"
                 />
               </>
             ) : (
@@ -132,7 +138,7 @@ export function Hero({ lang, settings }: HeroProps) {
           </div>
 
           {/* Editorial Copy & Primary Action Panel */}
-          <div className="relative order-2 flex flex-col justify-center px-6 py-8 sm:px-10 sm:py-11 lg:order-1 lg:col-span-6 lg:px-12 lg:py-14">
+          <div className="relative order-2 flex flex-col justify-center bg-[radial-gradient(circle_at_20%_25%,rgba(201,164,76,0.09),transparent_62%)] px-6 py-8 sm:px-10 sm:py-11 lg:order-1 lg:col-span-6 lg:px-14 lg:py-16">
             <ArabesquePattern opacity={0.045} />
 
             <div className="relative space-y-5">
@@ -149,7 +155,7 @@ export function Hero({ lang, settings }: HeroProps) {
               <h1
                 id="hero-heading"
                 style={{ textWrap: 'balance' }}
-                className="font-display text-[2rem] font-semibold leading-[1.14] tracking-tight text-[#F8F6F2] sm:text-[2.65rem] lg:text-[2.9rem]"
+                className="font-display text-[2rem] font-semibold leading-[1.15] tracking-tight text-[#F8F6F2] sm:text-[2.65rem] lg:text-[2.95rem]"
               >
                 {title || t.tagline}
               </h1>
@@ -160,9 +166,12 @@ export function Hero({ lang, settings }: HeroProps) {
                 </p>
               )}
 
-              <p className="border-t border-[#C9A44C]/20 pt-3 text-xs sm:text-[13px] text-[#E3C476]/90">
-                {t.scentNotesLine}
-              </p>
+              <div className="space-y-3 pt-1">
+                <div aria-hidden="true" className="h-px w-14 bg-[#C9A44C]/65" />
+                <p className="text-xs sm:text-[13px] tracking-wide text-[#E3C476]/90">
+                  {t.scentNotesLine}
+                </p>
+              </div>
 
               <div className="flex flex-wrap items-center gap-3 pt-1">
                 <button
@@ -225,21 +234,6 @@ export function Hero({ lang, settings }: HeroProps) {
           ))}
         </div>
       )}
-
-      {/* Unified architectural 3-step How to order ribbon */}
-      <div className="mt-6 overflow-hidden rounded-[18px] border border-[rgba(18,13,10,0.08)] bg-white divide-y sm:divide-y-0 sm:divide-x sm:divide-x-reverse divide-[rgba(18,13,10,0.08)] grid grid-cols-1 sm:grid-cols-3">
-        {t.steps.items.map((step) => (
-          <div key={step.num} className="flex items-start gap-3.5 px-5 py-4">
-            <span className="tabular-nums font-display text-xl font-semibold leading-none text-[#8A6A1F] pt-0.5">
-              {step.num}
-            </span>
-            <div className="min-w-0">
-              <p className="text-sm font-semibold text-[#120D0A]">{step.title}</p>
-              <p className="mt-0.5 text-xs leading-relaxed text-[#6B615A]">{step.desc}</p>
-            </div>
-          </div>
-        ))}
-      </div>
     </section>
   );
 }

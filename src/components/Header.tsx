@@ -7,7 +7,7 @@ import { LanguageToggle } from './LanguageToggle';
 import { Logo } from './Logo';
 import { ModalFrame } from './ModalFrame';
 
-export type ActiveSection = 'home' | 'featured' | 'collection';
+export type ActiveSection = 'home' | 'collection';
 
 interface HeaderProps {
   lang: Language;
@@ -19,7 +19,6 @@ interface HeaderProps {
   onSelectCategory: (categoryId: string) => void;
   settings: StoreSettings;
   onNavigateAdmin: () => void;
-  hasFeatured: boolean;
   activeSection: ActiveSection;
   lockVisible: boolean; // modal, drawer, or search input focused
   onVisibilityChange?: (state: { visible: boolean; condensed: boolean }) => void;
@@ -36,7 +35,6 @@ export function Header({
   onSelectCategory,
   settings,
   onNavigateAdmin,
-  hasFeatured,
   activeSection,
   lockVisible,
   onVisibilityChange,
@@ -59,7 +57,6 @@ export function Header({
   const rafRef = useRef<number | null>(null);
   const navRef = useRef<HTMLElement | null>(null);
   const homeTabRef = useRef<HTMLButtonElement | null>(null);
-  const featuredTabRef = useRef<HTMLButtonElement | null>(null);
   const collectionTabRef = useRef<HTMLButtonElement | null>(null);
   const t = getDictionary(lang);
 
@@ -68,11 +65,7 @@ export function Header({
     const updateIndicator = () => {
       const nav = navRef.current;
       const activeBtn =
-        activeSection === 'featured' && hasFeatured
-          ? featuredTabRef.current
-          : activeSection === 'collection'
-            ? collectionTabRef.current
-            : homeTabRef.current;
+        activeSection === 'collection' ? collectionTabRef.current : homeTabRef.current;
       if (!nav || !activeBtn || nav.offsetParent === null) {
         setIndicator((prev) => (prev.ready ? { ...prev, ready: false } : prev));
         return;
@@ -96,7 +89,7 @@ export function Header({
       window.removeEventListener('resize', updateIndicator);
       ro?.disconnect();
     };
-  }, [activeSection, hasFeatured, lang]);
+  }, [activeSection, lang]);
 
   // Animate cart badge whenever count increases
   useEffect(() => {
@@ -251,21 +244,6 @@ export function Header({
               {t.nav.home}
             </button>
 
-            {hasFeatured && (
-              <button
-                ref={featuredTabRef}
-                type="button"
-                onClick={() => scrollToSection('featured')}
-                className={`relative min-h-[40px] whitespace-nowrap shrink-0 px-1 font-medium transition-colors duration-200 ${
-                  activeSection === 'featured'
-                    ? 'text-[#E3C476]'
-                    : 'text-[#F8F6F2]/75 hover:text-[#F8F6F2]'
-                }`}
-              >
-                {t.nav.featured}
-              </button>
-            )}
-
             <button
               ref={collectionTabRef}
               type="button"
@@ -361,7 +339,7 @@ export function Header({
         labelledBy="mobile-menu-title"
         variant="drawer-end"
       >
-        <div className="flex items-center justify-between border-b border-[rgba(18,13,10,0.10)] px-5 py-4">
+        <div className="flex items-center justify-between border-b border-[rgba(18,13,10,0.08)] bg-[#FAF8F4] px-5 py-4">
           <button
             type="button"
             id="mobile-menu-title"
@@ -378,7 +356,7 @@ export function Header({
             type="button"
             onClick={() => setMenuOpen(false)}
             aria-label={t.nav.closeMenu}
-            className="inline-flex h-[44px] w-[44px] items-center justify-center rounded-[12px] text-[#120D0A] hover:bg-[#F8F6F2] transition-colors"
+            className="inline-flex h-[44px] w-[44px] items-center justify-center rounded-[12px] text-[#120D0A] hover:bg-[#EFEADF] transition-colors"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -391,33 +369,19 @@ export function Header({
               onClick={() => scrollToSection('top')}
               className={`flex min-h-[44px] w-full items-center rounded-[12px] px-3 text-start text-base transition-colors ${
                 activeSection === 'home'
-                  ? 'bg-[#F8F6F2] font-semibold text-[#120D0A]'
+                  ? 'bg-[#F4EFE6] font-semibold text-[#120D0A]'
                   : 'text-[#120D0A]/80 hover:bg-[#F8F6F2]'
               }`}
             >
               {t.nav.home}
             </button>
 
-            {hasFeatured && (
-              <button
-                type="button"
-                onClick={() => scrollToSection('featured')}
-                className={`flex min-h-[44px] w-full items-center rounded-[12px] px-3 text-start text-base transition-colors ${
-                  activeSection === 'featured'
-                    ? 'bg-[#F8F6F2] font-semibold text-[#120D0A]'
-                    : 'text-[#120D0A]/80 hover:bg-[#F8F6F2]'
-                }`}
-              >
-                {t.nav.featured}
-              </button>
-            )}
-
             <button
               type="button"
               onClick={() => scrollToSection('collection')}
               className={`flex min-h-[44px] w-full items-center rounded-[12px] px-3 text-start text-base transition-colors ${
                 activeSection === 'collection'
-                  ? 'bg-[#F8F6F2] font-semibold text-[#120D0A]'
+                  ? 'bg-[#F4EFE6] font-semibold text-[#120D0A]'
                   : 'text-[#120D0A]/80 hover:bg-[#F8F6F2]'
               }`}
             >

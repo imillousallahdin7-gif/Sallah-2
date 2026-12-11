@@ -43,11 +43,11 @@ export function CartDrawer({
       labelledBy="cart-drawer-title"
       variant="drawer-end"
     >
-      <div className="shrink-0 flex items-center justify-between border-b border-[rgba(18,13,10,0.10)] px-5 py-4">
+      <div className="shrink-0 flex items-center justify-between border-b border-[rgba(18,13,10,0.08)] bg-[#FAF8F4] px-5 py-4">
         <h2 id="cart-drawer-title" className="font-display text-2xl font-semibold text-[#120D0A]">
           {t.cart.title}
           {totalItems > 0 && (
-            <span className="tabular-nums ms-2 text-base font-normal text-[#6B615A]" dir="ltr">
+            <span className="tabular-nums ms-2 text-base font-normal text-[#8A6A1F]" dir="ltr">
               ({totalItems})
             </span>
           )}
@@ -56,7 +56,7 @@ export function CartDrawer({
           type="button"
           onClick={onClose}
           aria-label={t.cart.close}
-          className="inline-flex h-[44px] w-[44px] items-center justify-center rounded-[12px] text-[#120D0A] hover:bg-[#F8F6F2] transition-colors"
+          className="inline-flex h-[44px] w-[44px] items-center justify-center rounded-[12px] text-[#120D0A] hover:bg-[#EFEADF] transition-colors"
         >
           <X className="h-5 w-5" aria-hidden="true" />
         </button>
@@ -64,13 +64,13 @@ export function CartDrawer({
 
       {items.length === 0 ? (
         <div className="flex flex-1 flex-col items-center justify-center px-6 py-12 text-center">
-          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#F8F6F2] text-[#8A6A1F]">
+          <div className="flex h-16 w-16 items-center justify-center rounded-full border border-[#C9A44C]/30 bg-[#F4EFE6] text-[#8A6A1F]">
             <ShoppingBag className="h-6 w-6" aria-hidden="true" />
           </div>
           <p className="font-display mt-4 text-xl font-semibold text-[#120D0A]">
             {t.cart.empty}
           </p>
-          <p className="mt-1.5 text-sm text-[#6B615A]">{t.cart.emptyHint}</p>
+          <p className="mt-1.5 max-w-xs text-sm text-[#6B615A]">{t.cart.emptyHint}</p>
           <button
             type="button"
             onClick={onClose}
@@ -93,7 +93,7 @@ export function CartDrawer({
 
               return (
                 <li key={`${item.productId}__${item.sizeId}`} className="flex gap-3.5 py-4">
-                  <div className="h-20 w-20 shrink-0 overflow-hidden rounded-[12px] border border-[rgba(18,13,10,0.10)] bg-white p-1.5">
+                  <div className="h-20 w-20 shrink-0 overflow-hidden rounded-[12px] border border-[rgba(18,13,10,0.08)] bg-[#F4EFE6] p-2">
                     <ProductImage
                       src={item.image}
                       alt={name}
