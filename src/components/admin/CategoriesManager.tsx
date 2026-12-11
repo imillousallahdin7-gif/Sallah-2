@@ -1,4 +1,4 @@
-import { useState, type ChangeEvent, type FormEvent } from 'react';
+import { useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { ArrowDown, ArrowUp, Edit2, Eye, EyeOff, Plus, Trash2, Upload } from 'lucide-react';
 import { ensureAnonymousAdminAuth } from '../../firebaseAuth';
 import { getDictionary } from '../../i18n';
@@ -43,6 +43,7 @@ export function CategoriesManager({
 
   const [confirmDeleteCat, setConfirmDeleteCat] = useState<Category | null>(null);
   const [reassignTargetId, setReassignTargetId] = useState<string>('');
+  const coverFileInputRef = useRef<HTMLInputElement>(null);
 
   const existingIds = new Set(categories.map((c) => c.id));
 
@@ -306,7 +307,20 @@ export function CategoriesManager({
                 />
               </div>
             )}
-            <label className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-[10px] border border-[rgba(18,13,10,0.16)] px-3 text-xs font-medium hover:bg-[#F8F6F2]">
+            <input
+              ref={coverFileInputRef}
+              type="file"
+              accept="image/*"
+              disabled={uploadingCover}
+              onChange={handleCoverUpload}
+              className="hidden"
+            />
+            <button
+              type="button"
+              disabled={uploadingCover}
+              onClick={() => coverFileInputRef.current?.click()}
+              className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-[10px] border border-[rgba(18,13,10,0.16)] px-3 text-xs font-medium hover:bg-[#F8F6F2] disabled:opacity-50"
+            >
               <Upload className="h-3.5 w-3.5" aria-hidden="true" />
               <span>
                 {uploadingCover
@@ -317,14 +331,7 @@ export function CategoriesManager({
                     ? 'صورة الغلاف (اختياري)'
                     : 'Image de couverture (optionnel)'}
               </span>
-              <input
-                type="file"
-                accept="image/*"
-                disabled={uploadingCover}
-                onChange={handleCoverUpload}
-                className="sr-only"
-              />
-            </label>
+            </button>
             {coverImage && (
               <button
                 type="button"

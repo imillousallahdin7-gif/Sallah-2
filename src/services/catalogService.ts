@@ -17,7 +17,7 @@ import {
 import { DEFAULT_SETTINGS, DEMO_CATEGORIES } from '../data/demoCatalog';
 import { db, handleFirestoreError, OperationType } from '../firebase';
 import type { Category, Product, ProductSize, StoreSettings } from '../types/catalog';
-import { stripMarkdown } from '../utils/format';
+import { stripMarkdown, truncateUtf8Bytes } from '../utils/format';
 import { cleanupOrphanedImages } from './imageService';
 import {
   CATALOG_CACHE_KEY,
@@ -92,7 +92,7 @@ function mapCategoryDoc(id: string, data: Record<string, unknown>): Category {
     nameFr: typeof data.nameFr === 'string' ? data.nameFr : '',
     nameAr: typeof data.nameAr === 'string' ? data.nameAr : '',
     order: typeof data.order === 'number' && Number.isFinite(data.order) ? data.order : 0,
-    active: data.active !== false,
+    active: data.active === true,
     coverImage: typeof data.coverImage === 'string' ? data.coverImage : '',
   };
 }
@@ -351,8 +351,8 @@ export async function saveProduct(
         ? Math.round(s.oldPrice * 100) / 100
         : undefined;
     return {
-      id: s.id && /^[a-zA-Z0-9_-]+$/.test(s.id) ? s.id : `size-${index + 1}`,
-      label: s.label.trim().slice(0, 40),
+      id: s.id && /^[a-zA-Z0-9_-]+$/.test(s.id) ? truncateUtf8Bytes(s.id, 64) : `size-${index + 1}`,
+      label: truncateUtf8Bytes(s.label.trim(), 40),
       price,
       ...(oldPrice !== undefined ? { oldPrice } : {}),
       inStock: Boolean(s.inStock),
@@ -360,7 +360,7 @@ export async function saveProduct(
   });
 
   const cleanImages = product.images
-    .map((img) => img.trim().slice(0, 500))
+    .map((img) => truncateUtf8Bytes(img.trim(), 500))
     .filter(Boolean)
     .slice(0, 4);
 
@@ -369,13 +369,16 @@ export async function saveProduct(
     : 0;
 
   const payload = {
-    nameFr: product.nameFr.trim().slice(0, 140),
-    nameAr: (product.nameAr ?? '').trim().slice(0, 140),
-    descriptionFr: stripMarkdown(product.descriptionFr).slice(0, 2000),
-    descriptionAr: stripMarkdown(product.descriptionAr).slice(0, 2000),
-    brand: (product.brand ?? '').trim().slice(0, 80),
+    nameFr: truncateUtf8Bytes(product.nameFr.trim(), 140),
+    nameAr: truncateUtf8Bytes((product.nameAr ?? '').trim(), 140),
+    descriptionFr: truncateUtf8Bytes(stripMarkdown(product.descriptionFr), 2000),
+    descriptionAr: truncateUtf8Bytes(stripMarkdown(product.descriptionAr), 2000),
+    brand: truncateUtf8Bytes((product.brand ?? '').trim(), 80),
     categoryId: product.categoryId.trim(),
-    notes: (product.notes ?? []).map((n) => n.trim().slice(0, 60)).filter(Boolean).slice(0, 15),
+    notes: (product.notes ?? [])
+      .map((n) => truncateUtf8Bytes(n.trim(), 60))
+      .filter(Boolean)
+      .slice(0, 15),
     images: cleanImages,
     sizes: cleanSizes,
     featured: Boolean(product.featured),
@@ -442,13 +445,13 @@ export async function saveCategory(
       : slugifyUniqueId(catSlugSource, existingCategoryIds, 'cat');
   const id = isNew && !category.id ? await ensureUniqueDocId('categories', baseId) : baseId;
   const path = `categories/${id}`;
-  const cleanCover = (category.coverImage ?? '').trim().slice(0, 500);
+  const cleanCover = truncateUtf8Bytes((category.coverImage ?? '').trim(), 500);
   const clampedCatOrder = Number.isFinite(category.order)
     ? Math.max(-1000, Math.min(10000, Math.round(category.order)))
     : 0;
   const payload = {
-    nameFr: category.nameFr.trim().slice(0, 80),
-    nameAr: category.nameAr.trim().slice(0, 80),
+    nameFr: truncateUtf8Bytes(category.nameFr.trim(), 80),
+    nameAr: truncateUtf8Bytes(category.nameAr.trim(), 80),
     order: clampedCatOrder,
     active: Boolean(category.active),
     coverImage: cleanCover,
@@ -508,29 +511,32 @@ export async function saveSettings(
   previousHeroImage?: string,
 ): Promise<void> {
   const path = 'settings/main';
-  const cleanHero = (settings.heroImageUrl ?? '').trim().slice(0, 500);
+  const cleanHero = truncateUtf8Bytes((settings.heroImageUrl ?? '').trim(), 500);
   const payload: StoreSettings = {
     whatsappNumber: settings.whatsappNumber.replace(/\D/g, '').slice(0, 20) || DEFAULT_SETTINGS.whatsappNumber,
-    instagramUrl: settings.instagramUrl.trim().slice(0, 240),
+    instagramUrl: truncateUtf8Bytes(settings.instagramUrl.trim(), 240),
     heroImageUrl: cleanHero,
-    heroEyebrowFr: settings.heroEyebrowFr.trim().slice(0, 80),
-    heroEyebrowAr: settings.heroEyebrowAr.trim().slice(0, 80),
-    heroTitleFr: settings.heroTitleFr.trim().slice(0, 160),
-    heroTitleAr: settings.heroTitleAr.trim().slice(0, 160),
-    heroSubtitleFr: settings.heroSubtitleFr.trim().slice(0, 280),
-    heroSubtitleAr: settings.heroSubtitleAr.trim().slice(0, 280),
-    deliveryCities: settings.deliveryCities.map((c) => c.trim().slice(0, 60)).filter(Boolean).slice(0, 60),
-    deliveryNoteFr: settings.deliveryNoteFr.trim().slice(0, 280),
-    deliveryNoteAr: settings.deliveryNoteAr.trim().slice(0, 280),
-    deliveryClaimFr: settings.deliveryClaimFr.trim().slice(0, 120),
-    deliveryClaimAr: settings.deliveryClaimAr.trim().slice(0, 120),
+    heroEyebrowFr: truncateUtf8Bytes(settings.heroEyebrowFr.trim(), 80),
+    heroEyebrowAr: truncateUtf8Bytes(settings.heroEyebrowAr.trim(), 80),
+    heroTitleFr: truncateUtf8Bytes(settings.heroTitleFr.trim(), 160),
+    heroTitleAr: truncateUtf8Bytes(settings.heroTitleAr.trim(), 160),
+    heroSubtitleFr: truncateUtf8Bytes(settings.heroSubtitleFr.trim(), 280),
+    heroSubtitleAr: truncateUtf8Bytes(settings.heroSubtitleAr.trim(), 280),
+    deliveryCities: settings.deliveryCities
+      .map((c) => truncateUtf8Bytes(c.trim(), 60))
+      .filter(Boolean)
+      .slice(0, 60),
+    deliveryNoteFr: truncateUtf8Bytes(settings.deliveryNoteFr.trim(), 280),
+    deliveryNoteAr: truncateUtf8Bytes(settings.deliveryNoteAr.trim(), 280),
+    deliveryClaimFr: truncateUtf8Bytes(settings.deliveryClaimFr.trim(), 120),
+    deliveryClaimAr: truncateUtf8Bytes(settings.deliveryClaimAr.trim(), 120),
     trustPoints: settings.trustPoints
       .filter((t) => t.textFr.trim().length > 0 || (t.textAr ?? '').trim().length > 0)
       .slice(0, 3)
       .map((t, i) => ({
         id: t.id || `tp-${i + 1}`,
-        textFr: t.textFr.trim().slice(0, 80),
-        textAr: (t.textAr ?? '').trim().slice(0, 80),
+        textFr: truncateUtf8Bytes(t.textFr.trim(), 80),
+        textAr: truncateUtf8Bytes((t.textAr ?? '').trim(), 80),
       })),
     packsBanners: settings.packsBanners
       .filter(
@@ -543,10 +549,10 @@ export async function saveSettings(
       .slice(0, 6)
       .map((b, i) => ({
         id: b.id || `pack-${i + 1}`,
-        titleFr: b.titleFr.trim().slice(0, 120),
-        titleAr: (b.titleAr ?? '').trim().slice(0, 120),
-        subtitleFr: (b.subtitleFr ?? '').trim().slice(0, 200),
-        subtitleAr: (b.subtitleAr ?? '').trim().slice(0, 200),
+        titleFr: truncateUtf8Bytes(b.titleFr.trim(), 120),
+        titleAr: truncateUtf8Bytes((b.titleAr ?? '').trim(), 120),
+        subtitleFr: truncateUtf8Bytes((b.subtitleFr ?? '').trim(), 200),
+        subtitleAr: truncateUtf8Bytes((b.subtitleAr ?? '').trim(), 200),
         active: Boolean(b.active),
       })),
   };

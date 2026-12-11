@@ -52,6 +52,17 @@ export function ProductImage({
     };
   }, [src]);
 
+  const isLoading = Boolean(src && isFirestoreImageRef(src) && !resolvedUrl && !failed);
+
+  if (isLoading) {
+    return (
+      <div
+        className={`h-full w-full animate-pulse bg-[#F8F6F2] ${className}`}
+        aria-hidden="true"
+      />
+    );
+  }
+
   if (!resolvedUrl || failed) {
     return (
       <div

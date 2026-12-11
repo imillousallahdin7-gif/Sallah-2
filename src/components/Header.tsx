@@ -23,6 +23,7 @@ interface HeaderProps {
   activeSection: ActiveSection;
   lockVisible: boolean; // modal, drawer, or search input focused
   onVisibilityChange?: (state: { visible: boolean; condensed: boolean }) => void;
+  onResetHome?: () => void;
 }
 
 export function Header({
@@ -39,6 +40,7 @@ export function Header({
   activeSection,
   lockVisible,
   onVisibilityChange,
+  onResetHome,
 }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [condensed, setCondensed] = useState(false);
@@ -231,6 +233,7 @@ export function Header({
             href="#top"
             onClick={(e) => {
               e.preventDefault();
+              onResetHome?.();
               scrollToSection('top');
             }}
             className="group flex min-h-[44px] items-center min-w-0 py-1 focus-visible:rounded-lg transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98]"
@@ -381,9 +384,18 @@ export function Header({
         variant="drawer-end"
       >
         <div className="flex items-center justify-between border-b border-[rgba(18,13,10,0.10)] px-5 py-4">
-          <div id="mobile-menu-title">
+          <button
+            type="button"
+            id="mobile-menu-title"
+            onClick={() => {
+              onResetHome?.();
+              scrollToSection('top');
+            }}
+            aria-label={t.storeName}
+            className="flex min-h-[44px] items-center text-start"
+          >
             <Logo lang={lang} tone="ink" variant="lockup" />
-          </div>
+          </button>
           <button
             type="button"
             onClick={() => setMenuOpen(false)}

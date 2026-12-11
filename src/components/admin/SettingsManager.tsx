@@ -1,4 +1,4 @@
-import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Plus, Trash2, Upload } from 'lucide-react';
 import { ensureAnonymousAdminAuth } from '../../firebaseAuth';
 import { getDictionary } from '../../i18n';
@@ -28,6 +28,7 @@ export function SettingsManager({
   const [pendingHeroUploads, setPendingHeroUploads] = useState<string[]>([]);
   const [uploadingHero, setUploadingHero] = useState(false);
   const [saving, setSaving] = useState(false);
+  const heroFileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     setDraft(settings);
@@ -261,7 +262,20 @@ export function SettingsManager({
             </div>
 
             <div className="flex items-center gap-2">
-              <label className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-[10px] bg-[#120D0A] px-3.5 py-2 text-xs font-medium text-[#F8F6F2] hover:bg-[#1E1511]">
+              <input
+                ref={heroFileInputRef}
+                type="file"
+                accept="image/*"
+                disabled={uploadingHero}
+                onChange={handleHeroUpload}
+                className="hidden"
+              />
+              <button
+                type="button"
+                disabled={uploadingHero}
+                onClick={() => heroFileInputRef.current?.click()}
+                className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-[10px] bg-[#120D0A] px-3.5 py-2 text-xs font-medium text-[#F8F6F2] hover:bg-[#1E1511] disabled:opacity-50"
+              >
                 <Upload className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>
                   {uploadingHero
@@ -276,14 +290,7 @@ export function SettingsManager({
                         ? 'رفع صورة'
                         : 'Importer'}
                 </span>
-                <input
-                  type="file"
-                  accept="image/*"
-                  disabled={uploadingHero}
-                  onChange={handleHeroUpload}
-                  className="sr-only"
-                />
-              </label>
+              </button>
 
               {draft.heroImageUrl && (
                 <button

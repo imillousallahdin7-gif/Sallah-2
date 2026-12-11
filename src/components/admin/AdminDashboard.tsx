@@ -137,6 +137,17 @@ export default function AdminDashboard({
     }
   };
 
+  const requestBackToStore = () => {
+    if (tab === 'settings' && settingsDirty) {
+      setPendingNavAction(() => () => {
+        setSettingsDirty(false);
+        onBackToStore();
+      });
+    } else {
+      onBackToStore();
+    }
+  };
+
   const handleSeedDefaults = async () => {
     setSeeding(true);
     try {
@@ -231,28 +242,26 @@ export default function AdminDashboard({
     <div className="min-h-screen bg-[#F8F6F2] text-[#120D0A]">
       <header className="sticky top-0 z-30 h-16 bg-[#120D0A] text-[#F8F6F2] border-b border-[#C9A44C]/25">
         <div className="mx-auto flex h-full max-w-[1200px] items-center justify-between gap-2 px-4">
-          <div className="flex items-center gap-3 min-w-0">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button
               type="button"
-              onClick={() => {
-                if (tab === 'settings' && settingsDirty) {
-                  setPendingNavAction(() => () => {
-                    setSettingsDirty(false);
-                    onBackToStore();
-                  });
-                } else {
-                  onBackToStore();
-                }
-              }}
+              onClick={requestBackToStore}
               className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[10px] px-2.5 text-xs sm:text-sm text-[#F8F6F2]/85 hover:bg-[#1E1511] hover:text-[#F8F6F2]"
             >
               <ArrowLeft className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
               <span className="hidden sm:inline">{t.admin.backToStore}</span>
             </button>
-            <Logo lang={lang} tone="gold" variant="monogram" />
-            <span className="font-display text-base sm:text-lg font-semibold truncate">
-              {t.admin.title}
-            </span>
+            <button
+              type="button"
+              onClick={requestBackToStore}
+              aria-label={t.admin.backToStore}
+              className="inline-flex min-h-[44px] items-center gap-2.5 rounded-[10px] px-1.5 text-start hover:bg-[#1E1511] transition-colors min-w-0"
+            >
+              <Logo lang={lang} tone="gold" variant="monogram" />
+              <span className="font-display text-base sm:text-lg font-semibold truncate">
+                {t.admin.title}
+              </span>
+            </button>
           </div>
 
           <div className="flex items-center gap-2">

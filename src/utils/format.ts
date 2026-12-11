@@ -21,6 +21,30 @@ export function stripMarkdown(input?: string): string {
 }
 
 /**
+ * Truncates a string so its UTF-8 byte length never exceeds `maxBytes`
+ * (matching Firestore Security Rules `string.size()` which counts UTF-8 bytes).
+ */
+export function truncateUtf8Bytes(input: string, maxBytes: number): string {
+  if (!input || maxBytes <= 0) return '';
+  if (typeof TextEncoder === 'undefined') {
+    return input.slice(0, maxBytes);
+  }
+  const encoder = new TextEncoder();
+  if (encoder.encode(input).length <= maxBytes) {
+    return input;
+  }
+  let bytes = 0;
+  let result = '';
+  for (const ch of input) {
+    const chBytes = encoder.encode(ch).length;
+    if (bytes + chBytes > maxBytes) break;
+    bytes += chBytes;
+    result += ch;
+  }
+  return result.trimEnd();
+}
+
+/**
  * Accent-insensitive and Arabic-diacritic-insensitive normalization for search matching.
  */
 export function normalizeSearchText(input: string): string {

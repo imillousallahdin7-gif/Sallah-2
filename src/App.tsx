@@ -402,6 +402,10 @@ export default function App() {
           activeSection={activeSection}
           lockVisible={anyOverlayOpen || searchFocused}
           onVisibilityChange={setHeaderState}
+          onResetHome={() => {
+            setSelectedCategoryId('all');
+            setSearchQuery('');
+          }}
         />
 
         <main className="relative z-[1]">
@@ -435,7 +439,7 @@ export default function App() {
                 </div>
 
                 <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
-                  {featuredProducts.slice(0, 4).map((product) => (
+                  {featuredProducts.slice(0, 8).map((product) => (
                     <ProductCard
                       key={`feat-${product.id}`}
                       product={product}
