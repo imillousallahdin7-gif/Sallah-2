@@ -57,7 +57,7 @@ export function ProductCard({
         type="button"
         onClick={() => onOpenDetail(product)}
         className="group relative aspect-square w-full overflow-hidden bg-white p-3 text-start focus-visible:outline-offset-[-2px]"
-        aria-label={title}
+        aria-label={title || product.brand || t.storeName}
       >
         <ProductImage
           src={product.images[0]}
@@ -82,15 +82,17 @@ export function ProductCard({
           </p>
         )}
 
-        <h3 className="font-display text-lg font-semibold leading-snug text-[#120D0A] line-clamp-2">
-          <button
-            type="button"
-            onClick={() => onOpenDetail(product)}
-            className="block w-full py-0.5 text-start hover:text-[#8A6A1F] transition-colors"
-          >
-            {title}
-          </button>
-        </h3>
+        {title && (
+          <h3 className="font-display text-lg font-semibold leading-snug text-[#120D0A] line-clamp-2">
+            <button
+              type="button"
+              onClick={() => onOpenDetail(product)}
+              className="block w-full py-0.5 text-start hover:text-[#8A6A1F] transition-colors"
+            >
+              {title}
+            </button>
+          </h3>
+        )}
 
         {previewNotes ? (
           <p className="mt-1 text-xs text-[#8A6A1F] truncate">{previewNotes}</p>

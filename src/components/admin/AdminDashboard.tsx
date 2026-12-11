@@ -476,7 +476,9 @@ export default function AdminDashboard({
                             <div className="min-w-0">
                               <div className="flex flex-wrap items-center gap-2">
                                 <p className="font-display text-base sm:text-lg font-semibold text-[#120D0A] truncate">
-                                  {getLocalizedText(prod.nameFr, prod.nameAr, lang)}
+                                  {getLocalizedText(prod.nameFr, prod.nameAr, lang) ||
+                                    prod.brand ||
+                                    (lang === 'ar' ? 'منتج بدون عنوان' : 'Produit sans titre')}
                                 </p>
                                 {prod.featured && (
                                   <span className="rounded bg-[#C9A44C]/20 px-1.5 py-0.5 text-[10px] font-semibold text-[#8A6A1F]">

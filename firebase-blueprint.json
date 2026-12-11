@@ -5,7 +5,7 @@
       "description": "Bilingual product category for organizing perfumes and cosmetics.",
       "type": "object",
       "properties": {
-        "nameFr": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "nameFr": { "type": "string", "maxLength": 80 },
         "nameAr": { "type": "string", "maxLength": 80 },
         "order": { "type": "number" },
         "active": { "type": "boolean" },
@@ -18,7 +18,7 @@
       "description": "Bilingual fragrance or cosmetic item with size variants and up to 4 images.",
       "type": "object",
       "properties": {
-        "nameFr": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "nameFr": { "type": "string", "maxLength": 140 },
         "nameAr": { "type": "string", "maxLength": 140 },
         "descriptionFr": { "type": "string", "maxLength": 2000 },
         "descriptionAr": { "type": "string", "maxLength": 2000 },

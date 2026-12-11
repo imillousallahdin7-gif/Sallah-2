@@ -3,7 +3,7 @@
 ## 1. Data Invariants
 1. Admin write operations (`create`, `update`, `delete`) on `categories`, `products`, `settings`, and `product_images`, as well as reading inactive `categories`/`products` and listing `product_images`, require an authenticated admin session (`isAdmin()`): either the verified store owner email (`abdllahibhir2019@gmail.com` with `email_verified == true`) or an authenticated Firebase Anonymous session (`request.auth.token.firebase.sign_in_provider == 'anonymous'`) established silently after passing the admin password gate. Unauthenticated requests (`request.auth == null`) are always denied for writes.
 2. Public visitors may only `get` or `list` `categories` and `products` where `active == true`, `get` `settings/main`, and `get` individual `product_images/{imageId}` documents.
-3. Every `Product` must have a non-empty `nameFr`, at least 1 `image`, between 1 and 8 `sizes`, and every size must satisfy `price > 0` and `(oldPrice == undefined || oldPrice > price)`.
+3. Every `Product` must have bounded `nameFr`/`nameAr` (`<= 140` chars each, optional in either language), at least 1 `image`, between 1 and 8 `sizes`, and every size must satisfy `price > 0` and `(oldPrice == undefined || oldPrice > price)`.
 4. Every `Product.categoryId` must reference an existing document in `/categories/{categoryId}` (including atomic `existsAfter` support for batch seeding).
 5. Client-supplied `createdAt` and `updatedAt` timestamps must match `request.time`, and `createdAt` is immutable on update.
 6. `product_images` documents only accept `image/webp` data URLs within `<= 110000` bytes (`<= 270000` bytes for `hero_*`) and are immutable after creation.

@@ -201,8 +201,13 @@ export function SettingsManager({
       {/* Hero Background Image & Copy */}
       <div className="rounded-[16px] border border-[rgba(18,13,10,0.10)] bg-white p-5 space-y-4">
         <h3 className="font-display text-xl font-semibold text-[#120D0A]">
-          Arrière-plan &amp; Textes Hero
+          {lang === 'ar' ? 'خلفية ونصوص الواجهة الرئيسية' : 'Arrière-plan & Textes Hero'}
         </h3>
+        <p className="text-xs text-[#6B615A]">
+          {lang === 'ar'
+            ? 'جميع العناوين والنصوص التوضيحية اختيارية ويمكن إدخالها بالعربية أو الفرنسية أو كليهما.'
+            : 'Tous les titres et sous-titres sont optionnels et utilisables en français, en arabe ou dans les deux langues.'}
+        </p>
 
         <div className="rounded-[14px] border border-[rgba(18,13,10,0.10)] bg-[#F8F6F2] p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -266,7 +271,9 @@ export function SettingsManager({
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="mb-1 block text-xs font-medium">Surtitre (FR)</label>
+            <label className="mb-1 block text-xs font-medium">
+              {lang === 'ar' ? 'العنوان الصغير بالفرنسية (اختياري)' : 'Surtitre FR (optionnel)'}
+            </label>
             <input
               type="text"
               value={draft.heroEyebrowFr}
@@ -275,7 +282,9 @@ export function SettingsManager({
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium">العنوان الفرعي (AR)</label>
+            <label className="mb-1 block text-xs font-medium">
+              {lang === 'ar' ? 'العنوان الصغير بالعربية (اختياري)' : 'Surtitre AR (optionnel)'}
+            </label>
             <input
               type="text"
               dir="rtl"
@@ -285,7 +294,9 @@ export function SettingsManager({
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium">Titre principal (FR)</label>
+            <label className="mb-1 block text-xs font-medium">
+              {lang === 'ar' ? 'العنوان الرئيسي بالفرنسية (اختياري)' : 'Titre principal FR (optionnel)'}
+            </label>
             <input
               type="text"
               value={draft.heroTitleFr}
@@ -294,7 +305,9 @@ export function SettingsManager({
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium">العنوان الرئيسي (AR)</label>
+            <label className="mb-1 block text-xs font-medium">
+              {lang === 'ar' ? 'العنوان الرئيسي بالعربية (اختياري)' : 'Titre principal AR (optionnel)'}
+            </label>
             <input
               type="text"
               dir="rtl"
@@ -304,7 +317,9 @@ export function SettingsManager({
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium">Sous-titre (FR)</label>
+            <label className="mb-1 block text-xs font-medium">
+              {lang === 'ar' ? 'الوصف الفرعي بالفرنسية (اختياري)' : 'Sous-titre FR (optionnel)'}
+            </label>
             <textarea
               rows={2}
               value={draft.heroSubtitleFr}
@@ -313,7 +328,9 @@ export function SettingsManager({
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium">النص التوضيحي (AR)</label>
+            <label className="mb-1 block text-xs font-medium">
+              {lang === 'ar' ? 'الوصف الفرعي بالعربية (اختياري)' : 'Sous-titre AR (optionnel)'}
+            </label>
             <textarea
               rows={2}
               dir="rtl"
@@ -340,7 +357,9 @@ export function SettingsManager({
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="mb-1 block text-xs font-medium">Note panier livraison (FR)</label>
+            <label className="mb-1 block text-xs font-medium">
+              {lang === 'ar' ? 'ملاحظة التوصيل في السلة FR (اختياري)' : 'Note panier livraison FR (optionnel)'}
+            </label>
             <input
               type="text"
               value={draft.deliveryNoteFr}
@@ -349,7 +368,9 @@ export function SettingsManager({
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium">ملاحظة التوصيل في السلة (AR)</label>
+            <label className="mb-1 block text-xs font-medium">
+              {lang === 'ar' ? 'ملاحظة التوصيل في السلة AR (اختياري)' : 'Note panier livraison AR (optionnel)'}
+            </label>
             <input
               type="text"
               dir="rtl"
@@ -359,7 +380,9 @@ export function SettingsManager({
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium">Mention livraison pied de page (FR)</label>
+            <label className="mb-1 block text-xs font-medium">
+              {lang === 'ar' ? 'عبارة التوصيل في التذييل FR (اختياري)' : 'Mention livraison pied de page FR (optionnel)'}
+            </label>
             <input
               type="text"
               value={draft.deliveryClaimFr}
@@ -369,7 +392,9 @@ export function SettingsManager({
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium">عبارة التوصيل في التذييل (AR)</label>
+            <label className="mb-1 block text-xs font-medium">
+              {lang === 'ar' ? 'عبارة التوصيل في التذييل AR (اختياري)' : 'Mention livraison pied de page AR (optionnel)'}
+            </label>
             <input
               type="text"
               dir="rtl"
@@ -385,7 +410,7 @@ export function SettingsManager({
       <div className="rounded-[16px] border border-[rgba(18,13,10,0.10)] bg-white p-5 space-y-3">
         <div className="flex items-center justify-between">
           <h3 className="font-display text-xl font-semibold text-[#120D0A]">
-            Arguments de confiance (max 3)
+            {lang === 'ar' ? 'نقاط الثقة (اختياري، بحد أقصى 3)' : 'Arguments de confiance (optionnel, max 3)'}
           </h3>
           {draft.trustPoints.length < 3 && (
             <button
@@ -394,7 +419,7 @@ export function SettingsManager({
               className="inline-flex min-h-[36px] items-center gap-1 rounded-[10px] border border-[#120D0A] px-3 text-xs font-medium"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Ajouter</span>
+              <span>{lang === 'ar' ? 'إضافة' : 'Ajouter'}</span>
             </button>
           )}
         </div>
@@ -402,7 +427,7 @@ export function SettingsManager({
           <div key={tp.id} className="grid gap-2 sm:grid-cols-11 sm:items-center">
             <input
               type="text"
-              placeholder="FR"
+              placeholder="FR (optionnel)"
               value={tp.textFr}
               onChange={(e) =>
                 setDraft({
@@ -417,7 +442,7 @@ export function SettingsManager({
             <input
               type="text"
               dir="rtl"
-              placeholder="AR"
+              placeholder="AR (اختياري)"
               value={tp.textAr ?? ''}
               onChange={(e) =>
                 setDraft({
@@ -449,7 +474,7 @@ export function SettingsManager({
       <div className="rounded-[16px] border border-[rgba(18,13,10,0.10)] bg-white p-5 space-y-3">
         <div className="flex items-center justify-between">
           <h3 className="font-display text-xl font-semibold text-[#120D0A]">
-            Bannières Coffrets / Packs (optionnel)
+            {lang === 'ar' ? 'لافتات الباقات والعروض (اختياري)' : 'Bannières Coffrets / Packs (optionnel)'}
           </h3>
           <button
             type="button"
@@ -457,7 +482,7 @@ export function SettingsManager({
             className="inline-flex min-h-[36px] items-center gap-1 rounded-[10px] border border-[#120D0A] px-3 text-xs font-medium"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Ajouter</span>
+            <span>{lang === 'ar' ? 'إضافة' : 'Ajouter'}</span>
           </button>
         </div>
         {draft.packsBanners.map((b, idx) => (
@@ -465,7 +490,7 @@ export function SettingsManager({
             <div className="grid gap-2 sm:grid-cols-2">
               <input
                 type="text"
-                placeholder="Titre FR"
+                placeholder="Titre FR (optionnel)"
                 value={b.titleFr}
                 onChange={(e) =>
                   setDraft({
@@ -480,7 +505,7 @@ export function SettingsManager({
               <input
                 type="text"
                 dir="rtl"
-                placeholder="العنوان AR"
+                placeholder="العنوان AR (اختياري)"
                 value={b.titleAr ?? ''}
                 onChange={(e) =>
                   setDraft({
@@ -494,7 +519,7 @@ export function SettingsManager({
               />
               <input
                 type="text"
-                placeholder="Sous-titre FR"
+                placeholder="Sous-titre FR (optionnel)"
                 value={b.subtitleFr ?? ''}
                 onChange={(e) =>
                   setDraft({
@@ -509,7 +534,7 @@ export function SettingsManager({
               <input
                 type="text"
                 dir="rtl"
-                placeholder="الوصف AR"
+                placeholder="الوصف AR (اختياري)"
                 value={b.subtitleAr ?? ''}
                 onChange={(e) =>
                   setDraft({

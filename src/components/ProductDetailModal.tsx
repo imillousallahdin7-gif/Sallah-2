@@ -238,12 +238,14 @@ export function ProductDetailModal({
                   {[categoryLabel, product.brand].filter(Boolean).join(' · ')}
                 </p>
               )}
-              <h2
-                id="product-detail-title"
-                className="font-display mt-1 text-2xl sm:text-3xl font-semibold leading-tight text-[#120D0A]"
-              >
-                {title}
-              </h2>
+              {(title || product.brand) && (
+                <h2
+                  id="product-detail-title"
+                  className="font-display mt-1 text-2xl sm:text-3xl font-semibold leading-tight text-[#120D0A]"
+                >
+                  {title || product.brand}
+                </h2>
+              )}
 
               {selectedSize && (
                 <div

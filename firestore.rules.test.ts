@@ -58,11 +58,11 @@ export const DIRTY_DOZEN_CASES = [
     expectDenied: true,
   },
   {
-    name: '7. Empty nameFr is denied',
+    name: '7. Oversized nameFr (> 140 chars) is denied',
     auth: { uid: 'u-admin', email: ADMIN_EMAIL, email_verified: true },
     op: 'create',
     path: 'products/p4',
-    nameFr: '',
+    nameFr: 'a'.repeat(141),
     expectDenied: true,
   },
   {

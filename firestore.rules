@@ -33,8 +33,9 @@ service cloud.firestore {
     function isValidCategory(data) {
       return data.keys().hasAll(['nameFr', 'nameAr', 'order', 'active'])
         && data.keys().hasOnly(['nameFr', 'nameAr', 'order', 'active', 'coverImage'])
-        && data.nameFr is string && data.nameFr.size() >= 1 && data.nameFr.size() <= 80
+        && data.nameFr is string && data.nameFr.size() <= 80
         && data.nameAr is string && data.nameAr.size() <= 80
+        && (data.nameFr.size() >= 1 || data.nameAr.size() >= 1)
         && data.order is number && data.order >= -1000 && data.order <= 10000
         && data.active is bool
         && (!('coverImage' in data) || (data.coverImage is string && data.coverImage.size() <= 500));
@@ -68,7 +69,7 @@ service cloud.firestore {
     function isValidProduct(data) {
       return data.keys().hasAll(['nameFr', 'categoryId', 'images', 'sizes', 'featured', 'active', 'order', 'createdAt', 'updatedAt'])
         && data.keys().hasOnly(['nameFr', 'nameAr', 'descriptionFr', 'descriptionAr', 'brand', 'categoryId', 'notes', 'images', 'sizes', 'featured', 'active', 'order', 'createdAt', 'updatedAt'])
-        && data.nameFr is string && data.nameFr.size() >= 1 && data.nameFr.size() <= 140
+        && data.nameFr is string && data.nameFr.size() <= 140
         && (!('nameAr' in data) || (data.nameAr is string && data.nameAr.size() <= 140))
         && (!('descriptionFr' in data) || (data.descriptionFr is string && data.descriptionFr.size() <= 2000))
         && (!('descriptionAr' in data) || (data.descriptionAr is string && data.descriptionAr.size() <= 2000))

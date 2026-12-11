@@ -220,13 +220,6 @@ export function ProductEditorModal({
 
   const validate = (effectiveImages: string[]): string[] => {
     const errs: string[] = [];
-    if (!nameFr.trim() && !nameAr.trim()) {
-      errs.push(
-        lang === 'ar'
-          ? 'يرجى إدخال اسم المنتج (بالفرنسية أو العربية).'
-          : 'Le nom du produit est obligatoire (FR ou AR).',
-      );
-    }
     if (!categoryId.trim()) {
       errs.push(lang === 'ar' ? 'يرجى اختيار التصنيف.' : 'Veuillez sélectionner une catégorie.');
     }
@@ -319,14 +312,11 @@ export function ProductEditorModal({
         .filter(Boolean)
         .slice(0, 15);
 
-      const effectiveFr = nameFr.trim() || nameAr.trim();
-      const effectiveAr = nameAr.trim() || nameFr.trim();
-
       await saveProduct(
         {
           id: product?.id,
-          nameFr: effectiveFr,
-          nameAr: effectiveAr,
+          nameFr: nameFr.trim(),
+          nameAr: nameAr.trim(),
           descriptionFr: stripMarkdown(descriptionFr),
           descriptionAr: stripMarkdown(descriptionAr),
           brand: brand.trim(),
@@ -434,10 +424,16 @@ export function ProductEditorModal({
               </div>
             )}
 
+            <p className="text-xs text-[#6B615A]">
+              {lang === 'ar'
+                ? 'العناوين والأوصاف والماركة والنوتات اختيارية؛ يمكنك إدخالها بالفرنسية أو العربية أو تركها فارغة.'
+                : 'Les titres, descriptions, marque et notes sont optionnels — saisissez-les dans la langue de votre choix (FR et/ou AR).'}
+            </p>
+
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <label className="mb-1 block text-xs font-medium text-[#120D0A]">
-                  {lang === 'ar' ? 'الاسم (FR)' : 'Nom (FR)'}
+                  {lang === 'ar' ? 'العنوان بالفرنسية (اختياري)' : 'Titre FR (optionnel)'}
                 </label>
                 <input
                   type="text"
@@ -451,7 +447,7 @@ export function ProductEditorModal({
               </div>
               <div>
                 <label className="mb-1 block text-xs font-medium text-[#120D0A]">
-                  الاسم (AR)
+                  {lang === 'ar' ? 'العنوان بالعربية (اختياري)' : 'Titre AR (optionnel)'}
                 </label>
                 <input
                   type="text"
@@ -481,14 +477,16 @@ export function ProductEditorModal({
                 >
                   {categories.map((c) => (
                     <option key={c.id} value={c.id}>
-                      {c.nameFr} / {c.nameAr}
+                      {c.nameFr && c.nameAr
+                        ? `${c.nameFr} / ${c.nameAr}`
+                        : c.nameFr || c.nameAr || c.id}
                     </option>
                   ))}
                 </select>
               </div>
               <div>
                 <label className="mb-1 block text-xs font-medium text-[#120D0A]">
-                  {lang === 'ar' ? 'العلامة / الدار' : 'Marque / Maison'}
+                  {lang === 'ar' ? 'العلامة / الدار (اختياري)' : 'Marque / Maison (optionnel)'}
                 </label>
                 <input
                   type="text"
@@ -505,7 +503,7 @@ export function ProductEditorModal({
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <label className="mb-1 block text-xs font-medium text-[#120D0A]">
-                  Description (FR, texte brut)
+                  {lang === 'ar' ? 'الوصف بالفرنسية (اختياري)' : 'Description FR (optionnel)'}
                 </label>
                 <textarea
                   rows={3}
@@ -519,7 +517,7 @@ export function ProductEditorModal({
               </div>
               <div>
                 <label className="mb-1 block text-xs font-medium text-[#120D0A]">
-                  الوصف (AR، نص عادي)
+                  {lang === 'ar' ? 'الوصف بالعربية (اختياري)' : 'Description AR (optionnel)'}
                 </label>
                 <textarea
                   rows={3}
@@ -536,7 +534,9 @@ export function ProductEditorModal({
 
             <div>
               <label className="mb-1 block text-xs font-medium text-[#120D0A]">
-                Notes olfactives (séparées par des virgules)
+                {lang === 'ar'
+                  ? 'النوتات العطرية (اختياري — مفصولة بفاصلة)'
+                  : 'Notes olfactives (optionnel, séparées par des virgules)'}
               </label>
               <input
                 type="text"
@@ -545,7 +545,11 @@ export function ProductEditorModal({
                   setNotesInput(e.target.value);
                   markDirty();
                 }}
-                placeholder="Oud, Ambre, Musc, Rose, Safran, Encens"
+                placeholder={
+                  lang === 'ar'
+                    ? 'عود، عنبر، مسك، ورد، زعفران، بخور'
+                    : 'Oud, Ambre, Musc, Rose, Safran, Encens'
+                }
                 className="h-11 w-full rounded-[12px] border border-[rgba(18,13,10,0.16)] px-3 text-sm"
               />
             </div>
@@ -553,7 +557,9 @@ export function ProductEditorModal({
             {/* Sizes Repeater */}
             <div className="rounded-[16px] border border-[rgba(18,13,10,0.12)] bg-[#F8F6F2] p-4 space-y-3">
               <div className="flex items-center justify-between">
-                <p className="text-sm font-semibold text-[#120D0A]">Contenances &amp; Prix *</p>
+                <p className="text-sm font-semibold text-[#120D0A]">
+                  {lang === 'ar' ? 'الأحجام والأسعار *' : 'Contenances & Prix *'}
+                </p>
                 <button
                   type="button"
                   disabled={sizes.length >= 8}
@@ -574,7 +580,7 @@ export function ProductEditorModal({
                   className="inline-flex min-h-[36px] items-center gap-1 rounded-[10px] border border-[#120D0A] bg-white px-3 text-xs font-medium text-[#120D0A] disabled:opacity-40"
                 >
                   <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Ajouter</span>
+                  <span>{lang === 'ar' ? 'إضافة' : 'Ajouter'}</span>
                 </button>
               </div>
 

@@ -336,10 +336,11 @@ export async function saveProduct(
   existingProductIds: Set<string> = new Set(),
   allOtherImageRefs: Set<string> = new Set(),
 ): Promise<string> {
+  const slugSource = product.nameFr.trim() || (product.nameAr ?? '').trim() || (product.brand ?? '').trim() || 'prod';
   const baseId =
     product.id && /^[a-zA-Z0-9_-]+$/.test(product.id)
       ? product.id
-      : slugifyUniqueId(product.nameFr, existingProductIds, 'prod');
+      : slugifyUniqueId(slugSource, existingProductIds, 'prod');
   const id = isNew && !product.id ? await ensureUniqueDocId('products', baseId) : baseId;
   const path = `products/${id}`;
 
@@ -434,10 +435,11 @@ export async function saveCategory(
   previousCoverImage?: string,
   allOtherImageRefs: Set<string> = new Set(),
 ): Promise<string> {
+  const catSlugSource = category.nameFr.trim() || category.nameAr.trim() || 'cat';
   const baseId =
     category.id && /^[a-zA-Z0-9_-]+$/.test(category.id)
       ? category.id
-      : slugifyUniqueId(category.nameFr, existingCategoryIds, 'cat');
+      : slugifyUniqueId(catSlugSource, existingCategoryIds, 'cat');
   const id = isNew && !category.id ? await ensureUniqueDocId('categories', baseId) : baseId;
   const path = `categories/${id}`;
   const cleanCover = (category.coverImage ?? '').trim().slice(0, 500);
@@ -523,7 +525,7 @@ export async function saveSettings(
     deliveryClaimFr: settings.deliveryClaimFr.trim().slice(0, 120),
     deliveryClaimAr: settings.deliveryClaimAr.trim().slice(0, 120),
     trustPoints: settings.trustPoints
-      .filter((t) => t.textFr.trim().length > 0)
+      .filter((t) => t.textFr.trim().length > 0 || (t.textAr ?? '').trim().length > 0)
       .slice(0, 3)
       .map((t, i) => ({
         id: t.id || `tp-${i + 1}`,
@@ -531,7 +533,13 @@ export async function saveSettings(
         textAr: (t.textAr ?? '').trim().slice(0, 80),
       })),
     packsBanners: settings.packsBanners
-      .filter((b) => b.titleFr.trim().length > 0)
+      .filter(
+        (b) =>
+          b.titleFr.trim().length > 0 ||
+          (b.titleAr ?? '').trim().length > 0 ||
+          (b.subtitleFr ?? '').trim().length > 0 ||
+          (b.subtitleAr ?? '').trim().length > 0,
+      )
       .slice(0, 6)
       .map((b, i) => ({
         id: b.id || `pack-${i + 1}`,

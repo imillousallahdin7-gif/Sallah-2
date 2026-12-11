@@ -77,9 +77,9 @@ export function CategoriesManager({
 
   const handleSave = async (e: FormEvent) => {
     e.preventDefault();
-    const effectiveFr = nameFr.trim() || nameAr.trim();
-    const effectiveAr = nameAr.trim() || nameFr.trim();
-    if (!effectiveFr) {
+    const cleanFr = nameFr.trim();
+    const cleanAr = nameAr.trim();
+    if (!cleanFr && !cleanAr) {
       onToast(
         lang === 'ar'
           ? 'يرجى إدخال اسم التصنيف بالعربية أو الفرنسية.'
@@ -93,8 +93,8 @@ export function CategoriesManager({
       await saveCategory(
         {
           id: editing?.id ?? '',
-          nameFr: effectiveFr,
-          nameAr: effectiveAr,
+          nameFr: cleanFr,
+          nameAr: cleanAr,
           order: Number(order) || 0,
           active,
           coverImage: coverImage.trim(),
@@ -207,7 +207,7 @@ export function CategoriesManager({
           <div className="grid gap-3 sm:grid-cols-3">
             <div>
               <label className="mb-1 block text-xs font-medium">
-                {lang === 'ar' ? 'الاسم بالفرنسية' : 'Nom (FR)'}
+                {lang === 'ar' ? 'العنوان بالفرنسية (اختياري)' : 'Titre FR (optionnel)'}
               </label>
               <input
                 type="text"
@@ -217,7 +217,9 @@ export function CategoriesManager({
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium">الاسم (AR)</label>
+              <label className="mb-1 block text-xs font-medium">
+                {lang === 'ar' ? 'العنوان بالعربية (اختياري)' : 'Titre AR (optionnel)'}
+              </label>
               <input
                 type="text"
                 dir="rtl"
@@ -337,7 +339,13 @@ export function CategoriesManager({
                 )}
                 <div>
                   <p className="font-medium text-[#120D0A]">
-                    {cat.nameFr} <span className="text-[#6B615A]">·</span> {cat.nameAr}
+                    {cat.nameFr && cat.nameAr ? (
+                      <>
+                        {cat.nameFr} <span className="text-[#6B615A]">·</span> {cat.nameAr}
+                      </>
+                    ) : (
+                      cat.nameFr || cat.nameAr || cat.id
+                    )}
                   </p>
                   <p className="tabular-nums text-xs text-[#6B615A]">
                     {productCount} produit(s) · Ordre {cat.order} · slug : {cat.id}
@@ -419,7 +427,7 @@ export function CategoriesManager({
               >
                 {reassignOptions.map((c) => (
                   <option key={c.id} value={c.id}>
-                    {c.nameFr} / {c.nameAr}
+                    {c.nameFr && c.nameAr ? `${c.nameFr} / ${c.nameAr}` : c.nameFr || c.nameAr || c.id}
                   </option>
                 ))}
               </select>
