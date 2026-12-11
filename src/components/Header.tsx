@@ -85,9 +85,14 @@ export function Header({
     updateIndicator();
     const raf = window.requestAnimationFrame(updateIndicator);
     window.addEventListener('resize', updateIndicator);
+    const navEl = navRef.current;
+    const ro = typeof ResizeObserver !== 'undefined' && navEl ? new ResizeObserver(updateIndicator) : null;
+    if (ro && navEl) ro.observe(navEl);
+    void document.fonts?.ready?.then(() => updateIndicator());
     return () => {
       window.cancelAnimationFrame(raf);
       window.removeEventListener('resize', updateIndicator);
+      ro?.disconnect();
     };
   }, [activeSection, hasFeatured, lang]);
 

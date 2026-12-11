@@ -7,6 +7,7 @@ interface ModalFrameProps {
   variant?: 'center' | 'sheet' | 'drawer-end';
   children: ReactNode;
   maxWidthClass?: string;
+  heightClass?: string;
 }
 
 const FOCUSABLE_SELECTOR =
@@ -21,6 +22,7 @@ export function ModalFrame({
   variant = 'center',
   children,
   maxWidthClass = 'max-w-lg',
+  heightClass = '',
 }: ModalFrameProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
@@ -103,7 +105,7 @@ export function ModalFrame({
           aria-modal="true"
           aria-labelledby={labelledBy}
           tabIndex={-1}
-          className="relative z-10 flex h-full w-full max-w-md flex-col bg-white text-[#120D0A] shadow-2xl outline-none"
+          className="relative z-10 flex h-[100dvh] min-h-0 w-full max-w-md flex-col bg-white text-[#120D0A] shadow-2xl outline-none"
         >
           {children}
         </div>
@@ -125,7 +127,7 @@ export function ModalFrame({
           aria-modal="true"
           aria-labelledby={labelledBy}
           tabIndex={-1}
-          className={`relative z-10 flex max-h-[90vh] w-full flex-col overflow-hidden rounded-t-[24px] bg-white text-[#120D0A] shadow-2xl outline-none animate-sheet-up sm:rounded-[24px] ${maxWidthClass}`}
+          className={`relative z-10 flex max-h-[92dvh] sm:max-h-[90dvh] min-h-0 w-full flex-col overflow-hidden rounded-t-[24px] bg-white text-[#120D0A] shadow-2xl outline-none animate-sheet-up sm:rounded-[24px] ${maxWidthClass} ${heightClass}`}
         >
           {children}
         </div>
@@ -146,7 +148,7 @@ export function ModalFrame({
         aria-modal="true"
         aria-labelledby={labelledBy}
         tabIndex={-1}
-        className={`relative z-10 flex max-h-[90vh] w-full flex-col overflow-hidden rounded-[24px] bg-white text-[#120D0A] shadow-2xl outline-none animate-sheet-up ${maxWidthClass}`}
+        className={`relative z-10 flex max-h-[92dvh] sm:max-h-[90dvh] min-h-0 w-full flex-col overflow-hidden rounded-[24px] bg-white text-[#120D0A] shadow-2xl outline-none animate-sheet-up ${maxWidthClass} ${heightClass}`}
       >
         {children}
       </div>

@@ -43,7 +43,7 @@ export function CartDrawer({
       labelledBy="cart-drawer-title"
       variant="drawer-end"
     >
-      <div className="flex items-center justify-between border-b border-[rgba(18,13,10,0.10)] px-5 py-4">
+      <div className="shrink-0 flex items-center justify-between border-b border-[rgba(18,13,10,0.10)] px-5 py-4">
         <h2 id="cart-drawer-title" className="font-display text-2xl font-semibold text-[#120D0A]">
           {t.cart.title}
           {totalItems > 0 && (
@@ -81,7 +81,7 @@ export function CartDrawer({
         </div>
       ) : (
         <>
-          <ul className="flex-1 divide-y divide-[rgba(18,13,10,0.10)] overflow-y-auto px-5">
+          <ul className="min-h-0 flex-1 divide-y divide-[rgba(18,13,10,0.10)] overflow-y-auto overscroll-contain px-5">
             {items.map((item) => {
               const name = getLocalizedText(item.productNameFr, item.productNameAr, lang);
               const lineTotal = item.price * item.quantity;
@@ -178,7 +178,7 @@ export function CartDrawer({
             })}
           </ul>
 
-          <div className="border-t border-[rgba(18,13,10,0.10)] bg-[#F8F6F2] px-5 py-4 space-y-3">
+          <div className="mt-auto shrink-0 border-t border-[rgba(18,13,10,0.10)] bg-[#F8F6F2] px-5 py-4 space-y-3">
             {deliveryNote && (
               <p className="text-xs leading-relaxed text-[#6B615A]">{deliveryNote}</p>
             )}

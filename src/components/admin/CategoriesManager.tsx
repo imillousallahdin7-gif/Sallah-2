@@ -1,9 +1,15 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { ArrowDown, ArrowUp, Edit2, Eye, EyeOff, Plus, Trash2, Upload } from 'lucide-react';
+import { ensureAnonymousAdminAuth } from '../../firebaseAuth';
 import { getDictionary } from '../../i18n';
-import { deleteCategory, saveCategory } from '../../services/catalogService';
+import {
+  deleteCategory,
+  extractReadableErrorMessage,
+  saveCategory,
+} from '../../services/catalogService';
 import { uploadProductImageWebP } from '../../services/imageService';
 import type { Category, Language, Product } from '../../types/catalog';
+import { parseLocalizedNumber } from '../../utils/format';
 import { ModalFrame } from '../ModalFrame';
 import { ProductImage } from '../ProductImage';
 
@@ -60,15 +66,24 @@ export function CategoriesManager({
     setCoverImage(cat.coverImage ?? '');
   };
 
+  const isAr = lang === 'ar';
+
   const handleCoverUpload = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     setUploadingCover(true);
     try {
+      await ensureAnonymousAdminAuth();
       const ref = await uploadProductImageWebP(file);
       setCoverImage(ref);
     } catch (err) {
-      onToast(err instanceof Error ? err.message : 'Erreur image', 'error');
+      onToast(
+        extractReadableErrorMessage(
+          err,
+          isAr ? 'تعذر ضغط الصورة أو حفظها.' : 'Erreur image',
+        ),
+        'error',
+      );
     } finally {
       setUploadingCover(false);
       e.target.value = '';
@@ -81,7 +96,7 @@ export function CategoriesManager({
     const cleanAr = nameAr.trim();
     if (!cleanFr && !cleanAr) {
       onToast(
-        lang === 'ar'
+        isAr
           ? 'يرجى إدخال اسم التصنيف بالعربية أو الفرنسية.'
           : 'Veuillez saisir un nom de catégorie (FR ou AR).',
         'error',
@@ -90,12 +105,14 @@ export function CategoriesManager({
     }
     setSaving(true);
     try {
+      await ensureAnonymousAdminAuth();
+      const parsedOrder = parseLocalizedNumber(order);
       await saveCategory(
         {
           id: editing?.id ?? '',
           nameFr: cleanFr,
           nameAr: cleanAr,
-          order: Number(order) || 0,
+          order: Number.isFinite(parsedOrder) ? parsedOrder : 0,
           active,
           coverImage: coverImage.trim(),
         },
@@ -106,10 +123,16 @@ export function CategoriesManager({
       );
       setCreating(false);
       setEditing(null);
-      onToast(lang === 'ar' ? 'تم حفظ التصنيف' : 'Catégorie enregistrée');
+      onToast(isAr ? 'تم حفظ التصنيف' : 'Catégorie enregistrée');
       await onRefresh();
     } catch (err) {
-      onToast(err instanceof Error ? err.message : 'Erreur', 'error');
+      onToast(
+        extractReadableErrorMessage(
+          err,
+          isAr ? 'تعذر حفظ التصنيف.' : 'Erreur lors de l’enregistrement.',
+        ),
+        'error',
+      );
     } finally {
       setSaving(false);
     }
@@ -121,22 +144,36 @@ export function CategoriesManager({
     const current = categories[index];
     const swapWith = categories[target];
     try {
+      await ensureAnonymousAdminAuth();
       await Promise.all([
         saveCategory({ ...current, order: swapWith.order }, false, existingIds),
         saveCategory({ ...swapWith, order: current.order }, false, existingIds),
       ]);
       await onRefresh();
     } catch (err) {
-      onToast(err instanceof Error ? err.message : 'Erreur', 'error');
+      onToast(
+        extractReadableErrorMessage(
+          err,
+          isAr ? 'تعذر تغيير الترتيب.' : 'Erreur lors du réordonnancement.',
+        ),
+        'error',
+      );
     }
   };
 
   const handleToggleActive = async (cat: Category) => {
     try {
+      await ensureAnonymousAdminAuth();
       await saveCategory({ ...cat, active: !cat.active }, false, existingIds);
       await onRefresh();
     } catch (err) {
-      onToast(err instanceof Error ? err.message : 'Erreur', 'error');
+      onToast(
+        extractReadableErrorMessage(
+          err,
+          isAr ? 'تعذر تحديث التصنيف.' : 'Erreur lors de la mise à jour.',
+        ),
+        'error',
+      );
     }
   };
 
@@ -145,7 +182,9 @@ export function CategoriesManager({
     const affected = products.filter((p) => p.categoryId === cat.id);
     if (affected.length > 0 && otherCats.length === 0) {
       onToast(
-        'Impossible de supprimer la dernière catégorie contenant des produits.',
+        isAr
+          ? 'لا يمكن حذف آخر تصنيف يحتوي على منتجات.'
+          : 'Impossible de supprimer la dernière catégorie contenant des produits.',
         'error',
       );
       return;
@@ -158,10 +197,16 @@ export function CategoriesManager({
     if (!confirmDeleteCat) return;
     const affected = products.filter((p) => p.categoryId === confirmDeleteCat.id);
     if (affected.length > 0 && !reassignTargetId) {
-      onToast('Veuillez choisir une catégorie de réaffectation.', 'error');
+      onToast(
+        isAr
+          ? 'يرجى اختيار تصنيف بديل لنقل المنتجات إليه.'
+          : 'Veuillez choisir une catégorie de réaffectation.',
+        'error',
+      );
       return;
     }
     try {
+      await ensureAnonymousAdminAuth();
       await deleteCategory(
         confirmDeleteCat,
         affected.length > 0 ? reassignTargetId : undefined,
@@ -169,10 +214,16 @@ export function CategoriesManager({
         getOtherImageRefs(confirmDeleteCat.id),
       );
       setConfirmDeleteCat(null);
-      onToast('Catégorie supprimée');
+      onToast(isAr ? 'تم حذف التصنيف' : 'Catégorie supprimée');
       await onRefresh();
     } catch (err) {
-      onToast(err instanceof Error ? err.message : 'Erreur', 'error');
+      onToast(
+        extractReadableErrorMessage(
+          err,
+          isAr ? 'تعذر حذف التصنيف.' : 'Erreur lors de la suppression.',
+        ),
+        'error',
+      );
     }
   };
 
@@ -233,7 +284,8 @@ export function CategoriesManager({
                 {lang === 'ar' ? 'الترتيب' : 'Ordre'}
               </label>
               <input
-                type="number"
+                type="text"
+                inputMode="numeric"
                 dir="ltr"
                 value={order}
                 onChange={(e) => setOrder(e.target.value)}
@@ -348,7 +400,9 @@ export function CategoriesManager({
                     )}
                   </p>
                   <p className="tabular-nums text-xs text-[#6B615A]">
-                    {productCount} produit(s) · Ordre {cat.order} · slug : {cat.id}
+                    {isAr
+                      ? `${productCount} منتج · الترتيب ${cat.order} · المعرف: ${cat.id}`
+                      : `${productCount} produit(s) · Ordre ${cat.order} · slug : ${cat.id}`}
                   </p>
                 </div>
               </div>
@@ -357,7 +411,7 @@ export function CategoriesManager({
                   type="button"
                   disabled={idx === 0}
                   onClick={() => handleReorder(idx, -1)}
-                  aria-label="Monter"
+                  aria-label={isAr ? 'تحريك للأعلى' : 'Monter'}
                   className="inline-flex h-10 w-10 items-center justify-center rounded-[10px] hover:bg-[#F8F6F2] disabled:opacity-30"
                 >
                   <ArrowUp className="h-4 w-4" aria-hidden="true" />
@@ -366,7 +420,7 @@ export function CategoriesManager({
                   type="button"
                   disabled={idx === categories.length - 1}
                   onClick={() => handleReorder(idx, 1)}
-                  aria-label="Descendre"
+                  aria-label={isAr ? 'تحريك للأسفل' : 'Descendre'}
                   className="inline-flex h-10 w-10 items-center justify-center rounded-[10px] hover:bg-[#F8F6F2] disabled:opacity-30"
                 >
                   <ArrowDown className="h-4 w-4" aria-hidden="true" />
@@ -374,7 +428,15 @@ export function CategoriesManager({
                 <button
                   type="button"
                   onClick={() => handleToggleActive(cat)}
-                  aria-label={cat.active ? 'Masquer' : 'Afficher'}
+                  aria-label={
+                    cat.active
+                      ? isAr
+                        ? 'إخفاء'
+                        : 'Masquer'
+                      : isAr
+                        ? 'إظهار'
+                        : 'Afficher'
+                  }
                   className="inline-flex h-10 w-10 items-center justify-center rounded-[10px] hover:bg-[#F8F6F2]"
                 >
                   {cat.active ? (
@@ -386,7 +448,7 @@ export function CategoriesManager({
                 <button
                   type="button"
                   onClick={() => openEdit(cat)}
-                  aria-label="Modifier"
+                  aria-label={isAr ? 'تعديل' : 'Modifier'}
                   className="inline-flex h-10 w-10 items-center justify-center rounded-[10px] hover:bg-[#F8F6F2]"
                 >
                   <Edit2 className="h-4 w-4" aria-hidden="true" />
@@ -394,7 +456,7 @@ export function CategoriesManager({
                 <button
                   type="button"
                   onClick={() => attemptDelete(cat)}
-                  aria-label="Supprimer"
+                  aria-label={t.admin.delete}
                   className="inline-flex h-10 w-10 items-center justify-center rounded-[10px] text-[#B42318] hover:bg-[#B42318]/10"
                 >
                   <Trash2 className="h-4 w-4" aria-hidden="true" />
@@ -418,7 +480,9 @@ export function CategoriesManager({
           {affectedForModal.length > 0 ? (
             <div className="space-y-3">
               <p className="text-sm text-[#6B615A]">
-                {affectedForModal.length} produit(s) utilisent cette catégorie. Choisissez une catégorie vers laquelle les réaffecter avant de supprimer :
+                {isAr
+                  ? `يوجد ${affectedForModal.length} منتج مرتبط بهذا التصنيف. اختر تصنيفاً آخر لنقل المنتجات إليه قبل الحذف:`
+                  : `${affectedForModal.length} produit(s) utilisent cette catégorie. Choisissez une catégorie vers laquelle les réaffecter avant de supprimer :`}
               </p>
               <select
                 value={reassignTargetId}
@@ -448,7 +512,11 @@ export function CategoriesManager({
               onClick={confirmDelete}
               className="min-h-[44px] rounded-[12px] bg-[#B42318] px-4 text-sm font-medium text-white"
             >
-              {affectedForModal.length > 0 ? 'Réaffecter et supprimer' : t.admin.delete}
+              {affectedForModal.length > 0
+                ? isAr
+                  ? 'نقل المنتجات والحذف'
+                  : 'Réaffecter et supprimer'
+                : t.admin.delete}
             </button>
           </div>
         </div>

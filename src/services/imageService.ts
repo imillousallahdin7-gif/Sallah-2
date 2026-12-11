@@ -20,16 +20,53 @@ export function extractImageId(src: string): string {
   return src.slice(FIRESTORE_IMAGE_PREFIX.length);
 }
 
+async function decodeImageSource(
+  file: File,
+): Promise<{ width: number; height: number; draw: (ctx: CanvasRenderingContext2D, w: number, h: number) => void; close: () => void }> {
+  if (typeof createImageBitmap === 'function') {
+    try {
+      const bitmap = await createImageBitmap(file);
+      return {
+        width: bitmap.width,
+        height: bitmap.height,
+        draw: (ctx, w, h) => ctx.drawImage(bitmap, 0, 0, w, h),
+        close: () => bitmap.close(),
+      };
+    } catch {
+      // Fall back to HTMLImageElement decoding below
+    }
+  }
+
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error('Impossible de lire ce fichier image.'));
+      el.src = objectUrl;
+    });
+    return {
+      width: img.naturalWidth || img.width,
+      height: img.naturalHeight || img.height,
+      draw: (ctx, w, h) => ctx.drawImage(img, 0, 0, w, h),
+      close: () => URL.revokeObjectURL(objectUrl),
+    };
+  } catch (err) {
+    URL.revokeObjectURL(objectUrl);
+    throw err;
+  }
+}
+
 async function compressToWebP(
   file: File,
   maxDimension: number,
   maxBytes: number,
   backgroundFill?: string,
 ): Promise<string> {
-  const bitmap = await createImageBitmap(file);
+  const source = await decodeImageSource(file);
   try {
-    let targetW = bitmap.width;
-    let targetH = bitmap.height;
+    let targetW = Math.max(1, source.width);
+    let targetH = Math.max(1, source.height);
     if (targetW > maxDimension || targetH > maxDimension) {
       const ratio = Math.min(maxDimension / targetW, maxDimension / targetH);
       targetW = Math.max(1, Math.round(targetW * ratio));
@@ -44,7 +81,7 @@ async function compressToWebP(
 
     let scale = 1;
     let dataUrl = '';
-    for (let attempt = 0; attempt < 5; attempt++) {
+    for (let attempt = 0; attempt < 7; attempt++) {
       canvas.width = Math.max(1, Math.round(targetW * scale));
       canvas.height = Math.max(1, Math.round(targetH * scale));
       if (backgroundFill) {
@@ -53,9 +90,9 @@ async function compressToWebP(
       } else {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
       }
-      ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      source.draw(ctx, canvas.width, canvas.height);
 
-      for (let q = 0.86; q >= 0.38; q -= 0.08) {
+      for (let q = 0.86; q >= 0.26; q -= 0.1) {
         dataUrl = canvas.toDataURL('image/webp', q);
         if (!dataUrl.startsWith('data:image/webp;base64,')) {
           throw new Error('Votre navigateur ne prend pas en charge l’encodage WebP.');
@@ -64,7 +101,7 @@ async function compressToWebP(
           return dataUrl;
         }
       }
-      scale *= 0.78;
+      scale *= 0.76;
     }
 
     if (dataUrl.length > maxBytes) {
@@ -74,7 +111,7 @@ async function compressToWebP(
     }
     return dataUrl;
   } finally {
-    bitmap.close();
+    source.close();
   }
 }
 

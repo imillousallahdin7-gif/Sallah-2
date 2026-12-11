@@ -123,7 +123,7 @@ export default function App() {
     setToasts((prev) => [...prev, { id, message, type }]);
     window.setTimeout(() => {
       setToasts((prev) => prev.filter((item) => item.id !== id));
-    }, 2600);
+    }, 3800);
   }, []);
 
   const syncLiveCatalog = useCallback(async () => {

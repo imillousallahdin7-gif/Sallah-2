@@ -140,6 +140,7 @@ export default function AdminDashboard({
   const handleSeedDefaults = async () => {
     setSeeding(true);
     try {
+      await ensureAnonymousAdminAuth();
       await seedDefaultCategoriesAndSettings();
       onToast(
         lang === 'ar'
@@ -149,7 +150,13 @@ export default function AdminDashboard({
       await loadAdminData();
       await onCatalogUpdated();
     } catch (err) {
-      onToast(err instanceof Error ? err.message : 'Erreur d’initialisation', 'error');
+      onToast(
+        extractReadableErrorMessage(
+          err,
+          lang === 'ar' ? 'تعذر تهيئة التصنيفات.' : 'Erreur d’initialisation',
+        ),
+        'error',
+      );
     } finally {
       setSeeding(false);
     }
@@ -217,8 +224,7 @@ export default function AdminDashboard({
   );
 
   const handleRefreshAll = async () => {
-    await loadAdminData();
-    await onCatalogUpdated();
+    await Promise.all([loadAdminData(), onCatalogUpdated()]);
   };
 
   return (
@@ -467,7 +473,7 @@ export default function AdminDashboard({
                             <div className="h-14 w-14 shrink-0 overflow-hidden rounded-[10px] border border-[rgba(18,13,10,0.10)] bg-white p-1">
                               <ProductImage
                                 src={prod.images[0]}
-                                alt={prod.nameFr}
+                                alt={getLocalizedText(prod.nameFr, prod.nameAr, lang) || prod.brand || ''}
                                 width={56}
                                 height={56}
                                 className="h-full w-full object-contain"

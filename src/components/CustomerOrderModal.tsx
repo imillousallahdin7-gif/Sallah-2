@@ -138,7 +138,7 @@ export function CustomerOrderModal({
       variant="sheet"
       maxWidthClass="max-w-lg"
     >
-      <div className="flex items-center justify-between border-b border-[rgba(18,13,10,0.10)] px-5 py-4">
+      <div className="shrink-0 flex items-center justify-between border-b border-[rgba(18,13,10,0.10)] px-5 py-4">
         <h2 id="order-modal-title" className="font-display text-2xl font-semibold text-[#120D0A]">
           {submittedUrl ? t.order.confirmedTitle : t.order.title}
         </h2>
@@ -195,8 +195,8 @@ export function CustomerOrderModal({
           </div>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} noValidate className="flex flex-1 flex-col overflow-hidden">
-          <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4">
+        <form onSubmit={handleSubmit} noValidate className="flex min-h-0 flex-1 flex-col overflow-hidden">
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4 space-y-4">
             <p className="text-sm text-[#6B615A]">{t.order.subtitle}</p>
 
             {/* Compact summary */}
@@ -347,7 +347,7 @@ export function CustomerOrderModal({
             </div>
           </div>
 
-          <div className="border-t border-[rgba(18,13,10,0.10)] bg-white px-5 py-3.5">
+          <div className="mt-auto shrink-0 border-t border-[rgba(18,13,10,0.10)] bg-white px-5 py-3.5">
             <button
               type="submit"
               className="btn-glow-gold flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[12px] bg-[#C9A44C] px-5 py-3 text-sm font-semibold text-[#120D0A] active:scale-[0.98]"

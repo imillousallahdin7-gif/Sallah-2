@@ -123,6 +123,15 @@ function normalizeAsciiDigits(input: string): string {
     .replace(/[\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) - 0x06F0));
 }
 
+export function parseLocalizedNumber(input: string): number {
+  const cleaned = normalizeAsciiDigits(input)
+    .trim()
+    .replace(/[\u066B,]/g, '.')
+    .replace(/[\s\u00A0\u202F\u066C]/g, '');
+  if (!cleaned) return Number.NaN;
+  return Number(cleaned);
+}
+
 export function sanitizeWhatsAppDigits(rawNumber: string): string {
   const digits = normalizeAsciiDigits(rawNumber).replace(/\D/g, '');
   if (digits.startsWith('2120') && digits.length === 13) {

@@ -1,7 +1,8 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Plus, Trash2, Upload } from 'lucide-react';
+import { ensureAnonymousAdminAuth } from '../../firebaseAuth';
 import { getDictionary } from '../../i18n';
-import { saveSettings } from '../../services/catalogService';
+import { extractReadableErrorMessage, saveSettings } from '../../services/catalogService';
 import { cleanupOrphanedImages, uploadHeroImageWebP } from '../../services/imageService';
 import type { Language, PackBanner, StoreSettings, TrustPoint } from '../../types/catalog';
 import { ProductImage } from '../ProductImage';
@@ -47,17 +48,30 @@ export function SettingsManager({
     onDirtyChange?.(isDirty);
   }, [isDirty, onDirtyChange]);
 
+  const isAr = lang === 'ar';
+
   const handleHeroUpload = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     setUploadingHero(true);
     try {
+      await ensureAnonymousAdminAuth();
       const ref = await uploadHeroImageWebP(file);
       setPendingHeroUploads((prev) => [...prev, ref]);
       setDraft((prev) => ({ ...prev, heroImageUrl: ref }));
-      onToast('Image d’arrière-plan prête — cliquez sur Enregistrer pour publier.');
+      onToast(
+        isAr
+          ? 'صورة الخلفية جاهزة — اضغط «حفظ» لتطبيق التغيير.'
+          : 'Image d’arrière-plan prête — cliquez sur Enregistrer pour publier.',
+      );
     } catch (err) {
-      onToast(err instanceof Error ? err.message : 'Erreur image Hero', 'error');
+      onToast(
+        extractReadableErrorMessage(
+          err,
+          isAr ? 'تعذر معالجة صورة الخلفية.' : 'Erreur image Hero',
+        ),
+        'error',
+      );
     } finally {
       setUploadingHero(false);
       e.target.value = '';
@@ -81,7 +95,7 @@ export function SettingsManager({
     const digits = draft.whatsappNumber.replace(/\D/g, '');
     if (digits.length < 8) {
       onToast(
-        lang === 'ar'
+        isAr
           ? 'رقم واتساب غير صالح (8 أرقام على الأقل).'
           : 'Numéro WhatsApp invalide (8 chiffres minimum).',
         'error',
@@ -93,7 +107,7 @@ export function SettingsManager({
       !/^https?:\/\//i.test(draft.instagramUrl.trim())
     ) {
       onToast(
-        lang === 'ar'
+        isAr
           ? 'رابط إنستغرام يجب أن يبدأ بـ https:// أو يُترك فارغاً.'
           : 'L’URL Instagram doit commencer par https:// ou être vide.',
         'error',
@@ -103,6 +117,7 @@ export function SettingsManager({
 
     setSaving(true);
     try {
+      await ensureAnonymousAdminAuth();
       const deliveryCities = normalizedCities;
 
       await saveSettings(
@@ -123,10 +138,16 @@ export function SettingsManager({
       }
       setPendingHeroUploads([]);
 
-      onToast(lang === 'ar' ? 'تم حفظ الإعدادات' : 'Paramètres enregistrés');
+      onToast(isAr ? 'تم حفظ الإعدادات بنجاح' : 'Paramètres enregistrés');
       await onRefresh();
     } catch (err) {
-      onToast(err instanceof Error ? err.message : 'Erreur', 'error');
+      onToast(
+        extractReadableErrorMessage(
+          err,
+          isAr ? 'تعذر حفظ الإعدادات.' : 'Erreur lors de l’enregistrement.',
+        ),
+        'error',
+      );
     } finally {
       setSaving(false);
     }
@@ -159,24 +180,37 @@ export function SettingsManager({
       {isDirty && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-[#C9A44C]/55 bg-[#C9A44C]/12 px-4 py-3 text-xs sm:text-sm text-[#120D0A]">
           <span className="font-medium">
-            {lang === 'ar'
+            {isAr
               ? 'لديك تغييرات غير محفوظة في الإعدادات.'
               : 'Modifications non enregistrées — cliquez sur Enregistrer pour publier.'}
           </span>
-          <button
-            type="button"
-            onClick={handleDiscard}
-            className="min-h-[36px] rounded-[10px] border border-[rgba(18,13,10,0.2)] bg-white px-3 text-xs font-medium hover:bg-[#F8F6F2]"
-          >
-            {t.admin.cancel}
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleDiscard}
+              className="min-h-[36px] rounded-[10px] border border-[rgba(18,13,10,0.2)] bg-white px-3 text-xs font-medium hover:bg-[#F8F6F2]"
+            >
+              {t.admin.cancel}
+            </button>
+            <button
+              type="submit"
+              disabled={saving || uploadingHero}
+              className="min-h-[36px] rounded-[10px] bg-[#C9A44C] px-3.5 text-xs font-semibold text-[#120D0A] hover:bg-[#B8923A] disabled:opacity-50"
+            >
+              {saving ? t.admin.saving : t.admin.save}
+            </button>
+          </div>
         </div>
       )}
       <div className="rounded-[16px] border border-[rgba(18,13,10,0.10)] bg-white p-5 space-y-4">
-        <h3 className="font-display text-xl font-semibold text-[#120D0A]">Contact &amp; Réseaux</h3>
+        <h3 className="font-display text-xl font-semibold text-[#120D0A]">
+          {isAr ? 'التواصل والشبكات الاجتماعية' : 'Contact & Réseaux'}
+        </h3>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="mb-1 block text-xs font-medium">Numéro WhatsApp (format 212...)</label>
+            <label className="mb-1 block text-xs font-medium">
+              {isAr ? 'رقم واتساب (بصيغة 212...)' : 'Numéro WhatsApp (format 212...)'}
+            </label>
             <input
               type="text"
               dir="ltr"
@@ -186,7 +220,9 @@ export function SettingsManager({
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium">URL Instagram</label>
+            <label className="mb-1 block text-xs font-medium">
+              {isAr ? 'رابط إنستغرام (اختياري)' : 'URL Instagram'}
+            </label>
             <input
               type="text"
               dir="ltr"
@@ -229,10 +265,16 @@ export function SettingsManager({
                 <Upload className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>
                   {uploadingHero
-                    ? 'Compression...'
+                    ? isAr
+                      ? 'جارٍ الضغط...'
+                      : 'Compression...'
                     : draft.heroImageUrl
-                      ? 'Remplacer'
-                      : 'Importer'}
+                      ? isAr
+                        ? 'تغيير'
+                        : 'Remplacer'
+                      : isAr
+                        ? 'رفع صورة'
+                        : 'Importer'}
                 </span>
                 <input
                   type="file"
@@ -250,7 +292,7 @@ export function SettingsManager({
                   className="inline-flex min-h-[40px] items-center gap-1 rounded-[10px] border border-[#B42318]/40 bg-white px-3 text-xs font-medium text-[#B42318]"
                 >
                   <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Supprimer</span>
+                  <span>{t.admin.delete}</span>
                 </button>
               )}
             </div>
@@ -343,10 +385,12 @@ export function SettingsManager({
       </div>
 
       <div className="rounded-[16px] border border-[rgba(18,13,10,0.10)] bg-white p-5 space-y-4">
-        <h3 className="font-display text-xl font-semibold text-[#120D0A]">Livraison</h3>
+        <h3 className="font-display text-xl font-semibold text-[#120D0A]">
+          {isAr ? 'التوصيل والمدن' : 'Livraison'}
+        </h3>
         <div>
           <label className="mb-1 block text-xs font-medium">
-            Villes de livraison (une ville par ligne)
+            {isAr ? 'مدن التوصيل (مدينة واحدة في كل سطر)' : 'Villes de livraison (une ville par ligne)'}
           </label>
           <textarea
             rows={5}
@@ -562,7 +606,7 @@ export function SettingsManager({
                   }
                   className="h-4 w-4 accent-[#8A6A1F]"
                 />
-                <span>Active</span>
+                <span>{isAr ? 'مفعّل' : 'Active'}</span>
               </label>
               <button
                 type="button"
@@ -575,7 +619,7 @@ export function SettingsManager({
                 className="inline-flex items-center gap-1 text-xs text-[#B42318]"
               >
                 <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Supprimer</span>
+                <span>{t.admin.delete}</span>
               </button>
             </div>
           </div>

@@ -152,7 +152,7 @@ export function ProductDetailModal({
       </button>
 
       {/* Scrollable body */}
-      <div className="flex-1 overflow-y-auto">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <div className="grid grid-cols-1 md:grid-cols-2">
           {/* Swipeable gallery */}
           <div className="relative bg-white p-4 sm:p-6 border-b md:border-b-0 md:border-e border-[rgba(18,13,10,0.10)]">
@@ -177,7 +177,7 @@ export function ProductDetailModal({
             >
               <ProductImage
                 src={images[activeImageIdx]}
-                alt={`${title} ${activeImageIdx + 1}`}
+                alt={`${title || product.brand || t.storeName} ${activeImageIdx + 1}`}
                 width={600}
                 height={600}
                 priority
@@ -390,7 +390,7 @@ export function ProductDetailModal({
       </div>
 
       {/* Sticky action bar */}
-      <div className="border-t border-[rgba(18,13,10,0.10)] bg-white px-4 py-3 sm:px-6">
+      <div className="mt-auto shrink-0 border-t border-[rgba(18,13,10,0.10)] bg-white px-4 py-3 sm:px-6">
         <div className="flex flex-col gap-2.5 sm:flex-row">
           <button
             type="button"
